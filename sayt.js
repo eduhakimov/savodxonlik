@@ -12,7 +12,7 @@
     muallif: "Hakimov Bahtiyorjon Muzaffar o'g'li",
     qisqa: "Hakimov B.M.",
     telegram: "https://t.me/IT_yangi_qadam",
-    discord: "",            // doimiy taklif havolasi, masalan: "https://discord.gg/XXXX"
+    discord: "https://discord.gg/vdVWnAvY7k", // COMMUNICATION serveri, muddatsiz
     youtube: "https://www.youtube.com/@Bahtiyor_Studio",
     playlist: "https://www.youtube.com/playlist?list=PLKk-oBfVKJgo",
     ilmiy: "https://eduhakimov.github.io/",
