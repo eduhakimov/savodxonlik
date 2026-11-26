@@ -18,7 +18,8 @@
     ilmiy: "https://eduhakimov.github.io/",
     // Dars raqami -> YouTube video ID. Yangi video chiqqanda shu yerga bitta qator qo'shiladi.
     videolar: {
-      18: "8yYQ-e3ZIfo"
+      18: "8yYQ-e3ZIfo",
+      19: "3WZSfL98lT8"
     }
   };
 
