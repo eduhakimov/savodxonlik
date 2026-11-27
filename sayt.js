@@ -773,3 +773,31 @@
 
 /* ===IKON_OXIRI=== */
 
+
+/* ===MUALLIFLIK=== har bir sahifa oxirida mualliflik va bosh sahifaga qaytish havolasi */
+(function () {
+  "use strict";
+  if (window.__ksMual) { return; } window.__ksMual = 1;
+  var L = (document.documentElement.lang || "uz").slice(0, 2);
+  var T = { uz: ["Barcha huquqlar himoyalangan", "Ruxsatsiz ko'chirish va tarqatish taqiqlanadi", "Bosh sahifa"],
+            en: ["All rights reserved", "Copying or redistribution without permission is prohibited", "Home page"],
+            ru: ["Все права защищены", "Копирование и распространение без разрешения запрещено", "Главная страница"],
+            zh: ["保留所有权利", "未经许可禁止复制和传播", "主页"] }[L] || null;
+  if (!T) { T = ["Barcha huquqlar himoyalangan", "Ruxsatsiz ko'chirish va tarqatish taqiqlanadi", "Bosh sahifa"]; }
+  var Q = { uz: "", en: "?lang=en", ru: "?lang=ru", zh: "?lang=zh" }[L] || "";
+  function qosh() {
+    if (document.querySelector(".ks-mual")) { return; }
+    var st = document.createElement("style");
+    st.textContent = ".ks-mual{margin:40px auto 0;padding:18px 16px calc(var(--ks-ph,48px) + 18px);border-top:1px solid rgba(127,127,127,.25);text-align:center;font:13px/1.6 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:inherit;opacity:.85}" +
+      ".ks-mual a{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding:4px 12px;border-radius:999px;border:1px solid currentColor;color:inherit;text-decoration:none;font-weight:600}" +
+      ".ks-mual a:hover{opacity:1;color:#ff6a2b;border-color:#ff6a2b}.ks-mual svg{width:14px;height:14px}@media print{.ks-mual{display:block}}";
+    document.head.appendChild(st);
+    var d = document.createElement("footer");
+    d.className = "ks-mual";
+    d.innerHTML = "© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · " + T[0] + ". " + T[1] + "." +
+      '<a href="https://eduhakimov.github.io/' + Q + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>' + T[2] + " · eduhakimov.github.io</a>";
+    document.body.appendChild(d);
+  }
+  if (document.body) { qosh(); } else { document.addEventListener("DOMContentLoaded", qosh); }
+})();
+/* ===MUALLIFLIK_OXIRI=== */
