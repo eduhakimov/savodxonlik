@@ -329,6 +329,23 @@
     }
     if (vid) { h += "<a href='#' class='ks-yt' data-video='" + vid + "'>▶ " + t("video_dars") + "</a>"; }
     if (darsRaqam) { h += "<a href='#' class='ks-vz' style='background:#5865f2;border-color:#5865f2'>" + t("vz_btn") + "</a>"; }
+    // Dars PDF nusxasi: <til papkasi>/pdf/<id>.pdf (m03, a05, l02, d12) — _pdf/pdf_qurish.py yaratadi
+    var pdf = null, pdfUz = null;
+    var PDFL = { uz: ["Darsning PDF nusxasini ochish", "PDF yuklab olish"], en: ["Open the lesson as PDF", "Download PDF"], ru: ["Открыть урок в PDF", "Скачать PDF"], zh: ["打开本课PDF", "下载PDF"] }[TIL] || ["PDF", "PDF"];
+    if (DARS) {
+      var pm = String(DARS.kalit).match(/^([a-z]?)(\d+)$/);
+      if (pm) {
+        var pf = "pdf/" + (pm[1] || "d") + (pm[2].length < 2 ? "0" : "") + pm[2] + ".pdf";
+        pdf = ildiz + pf;
+        pdfUz = TIL === "uz" ? null : ildiz + "../" + pf;
+      }
+    }
+    if (pdf) {
+      var ikPdf = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z'/><path d='M14 3v5h5'/><path d='M9 13h6M9 17h4'/></svg>";
+      var ikYuk = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 4v11'/><path d='m7 10 5 5 5-5'/><path d='M5 20h14'/></svg>";
+      h += "<a href='" + pdf + "' class='ks-pdf' target='_blank' rel='noopener' title='" + PDFL[0] + "'>" + ikPdf + "PDF</a>";
+      h += "<a href='" + pdf + "' class='ks-pdf-y' download title='" + PDFL[1] + "' aria-label='" + PDFL[1] + "'>" + ikYuk + "</a>";
+    }
     h += "<a href='" + ildiz + "index.html'>" + t("kurs") + "</a>";
     h += "<a href='" + SAYT.youtube + "' target='_blank' rel='noopener'>YouTube</a>";
     h += "<a href='" + SAYT.telegram + "' target='_blank' rel='noopener'>Telegram</a>";
@@ -354,6 +371,17 @@
     });
     try { if (localStorage.getItem("ks-yopiq")) { p.classList.add("ks-yopiq"); } } catch (x) { }
     document.body.appendChild(p);
+    if (pdf) {
+      var pst = document.createElement("style");
+      pst.textContent = ".ks-panel .ks-pdf{background:#b3261e;border-color:#b3261e}.ks-panel .ks-pdf-y{padding:8px 9px}.ks-panel .ks-pdf svg,.ks-panel .ks-pdf-y svg{width:15px;height:15px;flex:none}";
+      document.head.appendChild(pst);
+      // Til papkasida PDF bo'lmasa — o'zbekcha nusxaga o'tamiz
+      if (pdfUz && window.fetch) {
+        fetch(pdf, { method: "HEAD" }).then(function (r) {
+          if (!r.ok) { Array.prototype.forEach.call(p.querySelectorAll(".ks-pdf,.ks-pdf-y"), function (x) { x.setAttribute("href", pdfUz); }); }
+        }).catch(function () { });
+      }
+    }
     // Sahifaning o'z "yuqoriga" (↑) tugmasi va boshqa o'ng-past suzuvchi tugmalar panel ostida qolmasin:
     // ularni panel balandligi qadar yuqoriga ko'taramiz (panel yig'ilganda/yoyilganda ham kuzatiladi).
     try {
@@ -801,3 +829,15 @@
   if (document.body) { qosh(); } else { document.addEventListener("DOMContentLoaded", qosh); }
 })();
 /* ===MUALLIFLIK_OXIRI=== */
+
+/* ===TASHQI=== tashqi havolalar (boshqa saytlar) yangi oynada ochiladi */
+(function () {
+  "use strict";
+  if (window.__ksTashqi) { return; } window.__ksTashqi = 1;
+  function t(a) { var h = a.getAttribute("href") || ""; if (!/^https?:\/\//i.test(h)) { return; } try { if (new URL(h).host === location.host) { return; } } catch (e) { return; }
+    a.target = "_blank"; if (!/noopener/.test(a.rel || "")) { a.rel = ((a.rel || "") + " noopener").trim(); } }
+  function hm(r) { [].forEach.call((r || document).querySelectorAll("a[href]"), t); }
+  function ishga() { hm(document); new MutationObserver(function (ms) { ms.forEach(function (m) { [].forEach.call(m.addedNodes, function (n) { if (n.nodeType === 1) { if (n.tagName === "A") { t(n); } hm(n); } }); }); }).observe(document.body, { childList: true, subtree: true }); }
+  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", ishga); } else { ishga(); }
+})();
+/* ===TASHQI_OXIRI=== */
