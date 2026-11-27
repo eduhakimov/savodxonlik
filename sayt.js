@@ -21,7 +21,22 @@
       18: "8yYQ-e3ZIfo",
       19: "3WZSfL98lT8",
       20: "LPATGPZh_Sg"
-    }
+    },
+    // ===== Kurs tuzilishi (boshqa kursga ko'chirilganda faqat shu qism o'zgaradi) =====
+    forum: "savodxonlik-vazifalari",
+    rolNomi: "To‘garak",
+    // Sahifa manzilidan dars: {raqam, kalit (videolar uchun), post (Discord post nomi), fayl (rasm nomi uchun)}
+    dars: function (yol) {
+      var m = yol.match(/\/(\d{1,2})-dars[^\/]*$/);
+      if (!m) { return null; }
+      var n = parseInt(m[1], 10);
+      return { raqam: n, kalit: n, post: n + "-dars vazifalari", fayl: n + "-dars" };
+    },
+    ichkiRe: /(Bosh sahifa|mundarijasi|-dars)/,   // panel chiqadigan sahifalar
+    chuqurRe: /\/\d{2}-modul[^\/]*\/[^\/]*$/,      // kurs ildizidan bir papka ichkaridagi sahifalar
+    // Rasmga olinadigan bloklar
+    blok: { sel: ".lab", teg: ".lab-h .tag", sarl: ".lab-h h4", joy: ".lab-h" },
+    testSel: "section#test"
   };
 
   // ===== Tillar: uz / en / ru / zh (sahifa manzilidagi /en/, /ru/, /zh/ papkasidan aniqlanadi) =====
@@ -48,9 +63,9 @@
     "html,body{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none}" +
     "input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text}" +
     "img,svg,video,canvas{-webkit-user-drag:none}" +
-    "@media print{body>*{display:none!important}body:after{content:'" + t("chop") + " " + t("asl") + ": eduhakimov.github.io/savodxonlik';display:block;padding:40px;font:18px sans-serif}}" +
+    "@media print{body>*{display:none!important}body:after{content:'" + t("chop") + " " + t("asl") + ": " + SAYT.asl.replace(/^https?:\/\//, "").replace(/\/$/, "") + "';display:block;padding:40px;font:18px sans-serif}}" +
     ".ks-suv{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.045;" +
-    "background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220'><text x='10' y='120' transform='rotate(-22 210 110)' font-family='Arial' font-size='17' fill='%23888'>%C2%A9 Hakimov B.M. %C2%B7 eduhakimov.github.io/savodxonlik</text></svg>\")}" +
+    "background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220'><text x='10' y='120' transform='rotate(-22 210 110)' font-family='Arial' font-size='17' fill='%23888'>%C2%A9 Hakimov B.M. %C2%B7 " + SAYT.asl.replace(/^https?:\/\//, "").replace(/\/$/, "") + "</text></svg>\")}" +
     ".ks-panel{position:fixed;right:14px;bottom:14px;z-index:2147483001;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 28px);font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif}" +
     ".ks-panel a,.ks-panel button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:rgba(20,21,23,.86);color:#fff;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.18)}" +
     ".ks-panel a:hover,.ks-panel button:hover{background:#1f5fa8}" +
@@ -101,10 +116,10 @@
 
   // ===== 5. Dars raqamini aniqlash =====
   var yol = decodeURIComponent(location.pathname);
-  var m = yol.match(/\/(\d{1,2})-dars[^\/]*$/);
-  var darsRaqam = m ? parseInt(m[1], 10) : null;
-  var ildiz = /\/\d{2}-modul[^\/]*\/[^\/]*$/.test(yol) ? "../" : "";
-  var ichki = /(Bosh sahifa|mundarijasi|-dars)/.test(yol);
+  var DARS = SAYT.dars(yol);
+  var darsRaqam = DARS ? DARS.raqam : null;
+  var ildiz = SAYT.chuqurRe.test(yol) ? "../" : "";
+  var ichki = SAYT.ichkiRe.test(yol);
 
   // Shu sahifaning boshqa tildagi manzili: /savodxonlik/<til>/<modul>/<dars>.html
   function tilManzil(L) {
@@ -131,8 +146,8 @@
 
   // ===== 6. Vazifa topshirish: tajriba natijasini rasmga olish va Discord'ga yuborish =====
   var VZ = {
-    forum: "savodxonlik-vazifalari",
-    rol: t("rol"),
+    forum: SAYT.forum,
+    rol: SAYT.rolNomi,
     // html2canvas-pro: zamonaviy CSS ranglarini (color(), oklch) ham tushunadi
     h2c: "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"
   };
@@ -170,7 +185,7 @@
 
   function yoriqnoma(ok) {
     var o = el("div", { "class": "ks-qadam", role: "dialog", "aria-label": t("vz_topsh") });
-    var n = darsRaqam ? darsRaqam + "-dars vazifalari" : "vazifalar";
+    var n = DARS ? DARS.post : "vazifalar";
     o.innerHTML = "<div>" +
       (ok ? "<div class='ks-ok'>" + t("saqlandi") + " <b>" + ok + "</b><br>" + t("yuklab_papka") + "</div>" : "") +
       "<h3>" + t("qanday") + "</h3><ol>" +
@@ -244,7 +259,7 @@
       });
     }).then(function (cv) {
       var qisqa = nomi.split(" — ")[0];
-      var nom = fayl((darsRaqam ? darsRaqam + "-dars_" : "") + qisqa + "_" + ism) + "_" + s.kun + ".png";
+      var nom = fayl((DARS ? DARS.fayl + "_" : "") + qisqa + "_" + ism) + "_" + s.kun + ".png";
       cv.toBlob(function (b) {
         var u = URL.createObjectURL(b);
         var a = el("a", { href: u, download: nom });
@@ -263,13 +278,15 @@
     if (!darsRaqam) { return; }
     var st = el("style", { "data-ks": "2" }); st.textContent = vzCss; document.head.appendChild(st);
     var bloklar = [];
-    [].forEach.call(document.querySelectorAll(".lab"), function (lab) {
-      var teg = lab.querySelector(".lab-h .tag"), sar = lab.querySelector(".lab-h h4");
+    [].forEach.call(document.querySelectorAll(SAYT.blok.sel), function (lab) {
+      var teg = lab.querySelector(SAYT.blok.teg), sar = lab.querySelector(SAYT.blok.sarl);
       var nomi = ((teg ? teg.textContent.trim() : t("tajriba")) + (sar ? " — " + sar.textContent.trim() : ""));
-      bloklar.push({ blok: lab, nomi: nomi, joy: lab.querySelector(".lab-h") });
+      bloklar.push({ blok: lab, nomi: nomi, joy: lab.querySelector(SAYT.blok.joy) });
     });
-    var test = document.querySelector("section#test");
-    if (test) { bloklar.push({ blok: test, nomi: t("test_nat"), joy: null }); }
+    [].forEach.call(document.querySelectorAll(SAYT.testSel), function (test) {
+      var tn = test.getAttribute("data-toc");
+      bloklar.push({ blok: test, nomi: tn || t("test_nat"), joy: null });
+    });
     bloklar.forEach(function (b) {
       var tb = el("button", { type: "button", "class": "ks-rasm", title: t("rasm_title") }, t("rasm_btn"));
       tb.addEventListener("click", function () { rasmgaOl(b.blok, b.nomi, tb); });
@@ -299,7 +316,7 @@
     }
 
     var p = el("nav", { "class": "ks-panel", "aria-label": t("panel") });
-    var vid = darsRaqam && SAYT.videolar[darsRaqam];
+    var vid = DARS && SAYT.videolar[DARS.kalit];
     var h = "";
     var TB = { uz: "UZ", en: "EN", ru: "RU", zh: "中文" };
     h += "<span class='ks-til' role='group' aria-label='" + t("til") + "'>";
@@ -337,6 +354,16 @@
     });
     try { if (localStorage.getItem("ks-yopiq")) { p.classList.add("ks-yopiq"); } } catch (x) { }
     document.body.appendChild(p);
+    // Sahifaning o'z "yuqoriga" (↑) tugmasi va boshqa o'ng-past suzuvchi tugmalar panel ostida qolmasin:
+    // ularni panel balandligi qadar yuqoriga ko'taramiz (panel yig'ilganda/yoyilganda ham kuzatiladi).
+    try {
+      var ust = document.createElement("style");
+      ust.textContent = ".to-top,#toTop,.back-to-top,.scroll-top{bottom:calc(var(--ks-ph,48px) + 24px)!important}";
+      document.head.appendChild(ust);
+      var balandlik = function () { document.documentElement.style.setProperty("--ks-ph", Math.ceil(p.getBoundingClientRect().height) + "px"); };
+      balandlik();
+      if (window.ResizeObserver) { new ResizeObserver(balandlik).observe(p); } else { window.addEventListener("resize", balandlik); }
+    } catch (x) { }
     try { vazifaTugmalari(); } catch (x) { }
     if (darsRaqam && dasturTili() === "ru") { dasturRu(); }
   }
@@ -353,6 +380,7 @@
       var qoch = function (x) { return x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); };
       var re = new RegExp("(^|[^A-Za-z0-9_])(" + kalit.map(qoch).join("|") + ")(?![A-Za-z0-9_])", "g");
       var tegma = /^(SCRIPT|STYLE|TEXTAREA|INPUT|SELECT|KBD|CODE|SAMP|NOSCRIPT)$/;
+      var MAHSULOT = /\b(?:Adobe\s+)?(?:After Effects|Premiere Pro|Media Encoder|Photoshop|Illustrator|InDesign|Animate|Lightroom|Audition|Character Animator|Substance Painter|CorelDRAW|Corel PHOTO-PAINT|Blender|Autodesk Maya|Maya|3ds Max|Cinema 4D|Unity|Unreal Engine|DaVinci Resolve|Microsoft (?:Word|Excel|PowerPoint|Edge|Teams|Outlook)|Visual Studio Code|Google (?:Chrome|Docs|Drive|Sheets|Slides|Meet)|Windows (?:Explorer|Defender|Security))\b/g;
       var qilingan = new WeakSet();
       function tugun(n) {
         if (qilingan.has(n)) { return; }
@@ -363,11 +391,14 @@
         }
         var v = n.nodeValue;
         if (!/[A-Za-z]{2}/.test(v)) { return; }
-        var y = v.replace(re, function (m, a, k, o, str) {
+        // Dastur (mahsulot) nomlari hech qachon tarjima qilinmaydi: "After Effects" -> "After Эффекты" bo'lmasin
+        var asr = [];
+        var vq = v.replace(MAHSULOT, function (m) { asr.push(m); return "\u0001" + (asr.length - 1) + "\u0002"; });
+        var y = vq.replace(re, function (m, a, k, o, str) {
           // uzun gap boshidagi bitta so'zni (masalan, "Open the file") almashtirmaymiz
           if (k.indexOf(" ") < 0 && str.length > 40 && /(^|[.!?]\s*)$/.test(str.slice(0, o + a.length))) { return m; }
           return a + L[k];
-        });
+        }).replace(/\u0001(\d+)\u0002/g, function (m, i) { return asr[+i]; });
         qilingan.add(n);
         if (y !== v) { n.nodeValue = y; }
       }
