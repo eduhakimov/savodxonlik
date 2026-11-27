@@ -24,6 +24,11 @@
     }
   };
 
+  // ===== Tillar: uz / en / ru / zh (sahifa manzilidagi /en/, /ru/, /zh/ papkasidan aniqlanadi) =====
+  var TIL = (function () { var m = decodeURIComponent(location.pathname).match(/\/(en|ru|zh)\//); return m ? m[1] : "uz"; })();
+  var LUG = {"chop": {"uz": "Bu material mualliflik huquqi bilan himoyalangan. Chop etish taqiqlangan.", "en": "This material is protected by copyright. Printing is not allowed.", "ru": "Материал защищён авторским правом. Печать запрещена.", "zh": "本资料受版权保护，禁止打印。"}, "asl": {"uz": "Asl manba", "en": "Original source", "ru": "Оригинал", "zh": "原始来源"}, "video_dars": {"uz": "Video dars", "en": "Video lesson", "ru": "Видеоурок", "zh": "视频课"}, "videosi": {"uz": "-dars videosi", "en": " — lesson video", "ru": "-й урок — видео", "zh": "课视频"}, "yt_och": {"uz": "YouTube'da ochish", "en": "Open on YouTube", "ru": "Открыть на YouTube", "zh": "在YouTube打开"}, "yopish": {"uz": "Yopish", "en": "Close", "ru": "Закрыть", "zh": "关闭"}, "rol": {"uz": "To‘garak", "en": "To‘garak", "ru": "To‘garak", "zh": "To‘garak"}, "rol_sar": {"uz": "To‘garakda onlayn qatnashmoqchimisiz?", "en": "Want to join the club classes online?", "ru": "Хотите заниматься в кружке онлайн?", "zh": "想在线参加兴趣小组吗？"}, "rol_ol": {"uz": "Discord serverda <b>“%R”</b> rolini oling:", "en": "Get the <b>“%R”</b> role on the Discord server:", "ru": "Получите роль <b>«%R»</b> на Discord-сервере:", "zh": "在Discord服务器上领取<b>“%R”</b>身份组："}, "rol_1": {"uz": "Serverga kiring:", "en": "Join the server:", "ru": "Зайдите на сервер:", "zh": "加入服务器："}, "taklif": {"uz": "taklif havolasi", "en": "invite link", "ru": "ссылка-приглашение", "zh": "邀请链接"}, "rol_2": {"uz": "Chap yuqoridagi server nomini bosing → <b>Channels &amp; Roles</b> (Kanallar va rollar).", "en": "Click the server name in the top-left → <b>Channels &amp; Roles</b>.", "ru": "Нажмите на название сервера слева вверху → <b>Channels &amp; Roles</b> (Каналы и роли).", "zh": "点击左上角的服务器名称 → <b>Channels &amp; Roles</b>（频道与身份组）。"}, "rol_3": {"uz": "Savollarda <b>“%R”</b>ni belgilang — darsxona va vazifa kanallari ochiladi.", "en": "Pick <b>“%R”</b> in the questions — the classroom and homework channels will open.", "ru": "В вопросах отметьте <b>«%R»</b> — откроются каналы класса и заданий.", "zh": "在问题中选择<b>“%R”</b>——课堂和作业频道就会开放。"}, "vz_topsh": {"uz": "Vazifani topshirish", "en": "Submit your task", "ru": "Сдать задание", "zh": "提交作业"}, "saqlandi": {"uz": "✅ Rasm saqlandi:", "en": "✅ Image saved:", "ru": "✅ Снимок сохранён:", "zh": "✅ 图片已保存："}, "yuklab_papka": {"uz": "U kompyuteringizdagi <b>Yuklab olingan fayllar</b> (Downloads) papkasida.", "en": "You'll find it in your <b>Downloads</b> folder.", "ru": "Он в папке <b>Загрузки</b> (Downloads).", "zh": "它在你的<b>下载</b>（Downloads）文件夹里。"}, "qanday": {"uz": "Vazifani qanday topshiraman?", "en": "How do I submit my task?", "ru": "Как сдать задание?", "zh": "如何提交作业？"}, "q1": {"uz": "Har bir tajribani bajaring, keyin tajriba yonidagi <b>📸 Natijani rasmga olish</b> tugmasini bosing.", "en": "Complete each experiment, then press <b>📸 Save result as image</b> next to it.", "ru": "Выполните каждый опыт и нажмите рядом кнопку <b>📸 Сохранить результат</b>.", "zh": "完成每个实验后，点击旁边的<b>📸 保存结果截图</b>按钮。"}, "q2": {"uz": "Rasm darrov qurilmangizga yuklab olinadi.", "en": "The image downloads to your device right away.", "ru": "Снимок сразу скачается на ваше устройство.", "zh": "图片会立即下载到你的设备。"}, "q3": {"uz": "Discord serverdagi <code>%F</code> forumiga kiring va <b>“%N”</b> postini oching.", "en": "On the Discord server open the <code>%F</code> forum and the <b>“%N”</b> post.", "ru": "На Discord-сервере откройте форум <code>%F</code> и пост <b>«%N»</b>.", "zh": "在Discord服务器打开<code>%F</code>论坛中的<b>“%N”</b>帖子。"}, "q4": {"uz": "Rasm(lar)ni shu postga yuboring. Har bir dars rasmi faqat o‘z postiga yuboriladi.", "en": "Post your image(s) there. Each lesson's images go only to that lesson's post.", "ru": "Отправьте снимок(и) в этот пост. Снимки каждого урока — только в его пост.", "zh": "把图片发到这个帖子里。每节课的图片只发到对应的帖子。"}, "post": {"uz": "-dars vazifalari", "en": "-dars vazifalari", "ru": "-dars vazifalari", "zh": "-dars vazifalari"}, "dc_och": {"uz": "Discord'ni ochish", "en": "Open Discord", "ru": "Открыть Discord", "zh": "打开Discord"}, "ism_sar": {"uz": "Ismingizni yozing", "en": "Enter your name", "ru": "Введите своё имя", "zh": "请输入你的名字"}, "ism_izoh": {"uz": "Rasm ustiga ismingiz, dars va sana yoziladi — ustoz kim bajarganini biladi. Bir marta so‘raladi.", "en": "Your name, the lesson and the date are printed on the image so the teacher knows who did it. Asked only once.", "ru": "На снимке будут ваше имя, урок и дата — учитель увидит, кто выполнил. Спрашиваем один раз.", "zh": "图片上会写上你的名字、课程和日期，老师就知道是谁完成的。只问一次。"}, "ism_ph": {"uz": "Ism Familiya", "en": "First and last name", "ru": "Имя Фамилия", "zh": "姓名"}, "bekor": {"uz": "Bekor qilish", "en": "Cancel", "ru": "Отмена", "zh": "取消"}, "davom": {"uz": "Davom etish", "en": "Continue", "ru": "Продолжить", "zh": "继续"}, "tayyor": {"uz": "⏳ Tayyorlanmoqda…", "en": "⏳ Preparing…", "ru": "⏳ Готовим…", "zh": "⏳ 正在生成…"}, "xato": {"uz": "Rasmga olib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.\nYoki klaviaturada Win + Shift + S bosib, ekrandan rasm oling.", "en": "Couldn't create the image. Check your internet and try again.\nOr press Win + Shift + S to take a screenshot.", "ru": "Не удалось сделать снимок. Проверьте интернет и попробуйте ещё раз.\nИли нажмите Win + Shift + S, чтобы сделать скриншот.", "zh": "无法生成图片。请检查网络后重试。\n或按 Win + Shift + S 截图。"}, "tajriba": {"uz": "Tajriba", "en": "Experiment", "ru": "Опыт", "zh": "实验"}, "test_nat": {"uz": "Test natijasi", "en": "Test result", "ru": "Результат теста", "zh": "测试结果"}, "rasm_title": {"uz": "Natijani rasm qilib yuklab olish (Discord'ga yuborish uchun)", "en": "Download the result as an image (to send on Discord)", "ru": "Скачать результат картинкой (для отправки в Discord)", "zh": "将结果下载为图片（用于发送到Discord）"}, "rasm_btn": {"uz": "📸 Natijani rasmga olish", "en": "📸 Save result as image", "ru": "📸 Сохранить результат", "zh": "📸 保存结果截图"}, "ogoh": {"uz": "<b>Bu nusxa ruxsatsiz ko'chirilgan.</b><br>“Kompyuter savodxonligi” kursi mualliflik huquqi bilan himoyalangan.<br>Muallif:", "en": "<b>This copy was made without permission.</b><br>The “Computer Literacy” course is protected by copyright.<br>Author:", "ru": "<b>Эта копия сделана без разрешения.</b><br>Курс «Компьютерная грамотность» защищён авторским правом.<br>Автор:", "zh": "<b>此副本未经授权。</b><br>“计算机基础”课程受版权保护。<br>作者："}, "panel": {"uz": "Kurs havolalari", "en": "Course links", "ru": "Ссылки курса", "zh": "课程链接"}, "vz_btn": {"uz": "📤 Vazifa topshirish", "en": "📤 Submit task", "ru": "📤 Сдать задание", "zh": "📤 提交作业"}, "kurs": {"uz": "☰ Kurs", "en": "☰ Course", "ru": "☰ Курс", "zh": "☰ 课程"}, "muallif": {"uz": "Muallif", "en": "Author", "ru": "Автор", "zh": "作者"}, "yigish": {"uz": "Panelni yig‘ish", "en": "Collapse panel", "ru": "Свернуть панель", "zh": "收起面板"}, "til": {"uz": "Til", "en": "Language", "ru": "Язык", "zh": "语言"}, "dars": {"uz": "-dars", "en": " lesson", "ru": "-й урок", "zh": "课"}};
+  function t(k) { var x = LUG[k]; return x ? (x[TIL] || x.uz) : k; }
+
   // ===== 2. Ruxsat etilgan manzillar (boshqa joyga ko'chirilsa ogohlantirish chiqadi) =====
   var host = location.hostname;
   var ruxsat = host === "eduhakimov.github.io" || host === "localhost" || host === "127.0.0.1";
@@ -43,14 +48,17 @@
     "html,body{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none}" +
     "input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text}" +
     "img,svg,video,canvas{-webkit-user-drag:none}" +
-    "@media print{body>*{display:none!important}body:after{content:'Bu material mualliflik huquqi bilan himoyalangan. Chop etish taqiqlangan. Asl manba: eduhakimov.github.io/savodxonlik';display:block;padding:40px;font:18px sans-serif}}" +
+    "@media print{body>*{display:none!important}body:after{content:'" + t("chop") + " " + t("asl") + ": eduhakimov.github.io/savodxonlik';display:block;padding:40px;font:18px sans-serif}}" +
     ".ks-suv{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.045;" +
     "background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220'><text x='10' y='120' transform='rotate(-22 210 110)' font-family='Arial' font-size='17' fill='%23888'>%C2%A9 Hakimov B.M. %C2%B7 eduhakimov.github.io/savodxonlik</text></svg>\")}" +
     ".ks-panel{position:fixed;right:14px;bottom:14px;z-index:2147483001;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 28px);font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif}" +
     ".ks-panel a,.ks-panel button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:rgba(20,21,23,.86);color:#fff;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.18)}" +
     ".ks-panel a:hover,.ks-panel button:hover{background:#1f5fa8}" +
     ".ks-panel .ks-yt{background:#c4302b;border-color:#c4302b}" +
-    ".ks-panel.ks-yopiq a:not(.ks-tog){display:none}" +
+    ".ks-panel .ks-til{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(20,21,23,.86);border:1px solid rgba(127,127,127,.35)}" +
+    ".ks-panel .ks-til a{padding:6px 9px;border:0;box-shadow:none;background:transparent}" +
+    ".ks-panel .ks-til a[aria-current]{background:#1f5fa8}" +
+    ".ks-panel.ks-yopiq a:not(.ks-tog),.ks-panel.ks-yopiq .ks-til{display:none}" +
     ".ks-oyna{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}" +
     ".ks-oyna>div{width:min(960px,100%);background:#141517;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}" +
     ".ks-oyna iframe{display:block;width:100%;aspect-ratio:16/9;border:0}" +
@@ -76,8 +84,8 @@
     document.addEventListener(ev, function (e) { if (!maydonmi(e.target)) { e.preventDefault(); } });
   });
   document.addEventListener("dragstart", function (e) {
-    var t = e.target;
-    if (t && (t.tagName === "IMG" || t.tagName === "A" || t.tagName === "svg")) { e.preventDefault(); }
+    var tg = e.target;
+    if (tg && (tg.tagName === "IMG" || tg.tagName === "A" || tg.tagName === "svg")) { e.preventDefault(); }
   });
   document.addEventListener("keydown", function (e) {
     var k = (e.key || "").toLowerCase();
@@ -97,11 +105,22 @@
   var ildiz = /\/\d{2}-modul[^\/]*\/[^\/]*$/.test(yol) ? "../" : "";
   var ichki = /(Bosh sahifa|mundarijasi|-dars)/.test(yol);
 
+  // Shu sahifaning boshqa tildagi manzili: /savodxonlik/<til>/<modul>/<dars>.html
+  function tilManzil(L) {
+    var chuqur = ildiz === "../" ? 1 : 0;
+    var q = location.pathname.split("/");
+    var fayl = q.slice(q.length - 1 - chuqur);
+    var bosh = q.slice(0, q.length - 1 - chuqur);
+    if (TIL !== "uz") { bosh.pop(); }
+    if (L !== "uz") { bosh.push(L); }
+    return bosh.concat(fayl).join("/") + location.hash;
+  }
+
   function videoOyna(id) {
-    var o = el("div", { "class": "ks-oyna", role: "dialog", "aria-label": "Video dars" });
+    var o = el("div", { "class": "ks-oyna", role: "dialog", "aria-label": t("video_dars") });
     o.innerHTML =
-      "<div><iframe src='https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&autoplay=1' allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen title='Video dars'></iframe>" +
-      "<p><span>" + darsRaqam + "-dars videosi · " + SAYT.qisqa + "</span><span><a href='https://youtu.be/" + id + "' target='_blank' rel='noopener'>YouTube'da ochish</a> · <a href='#' data-yop='1'>Yopish ✕</a></span></p></div>";
+      "<div><iframe src='https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&autoplay=1&hl=" + TIL + "&cc_lang_pref=" + TIL + "&cc_load_policy=1' allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen title='Video dars'></iframe>" +
+      "<p><span>" + darsRaqam + t("videosi") + " · " + SAYT.qisqa + "</span><span><a href='https://youtu.be/" + id + "' target='_blank' rel='noopener'>" + t("yt_och") + "</a> · <a href='#' data-yop='1'>" + t("yopish") + " ✕</a></span></p></div>";
     o.addEventListener("click", function (e) {
       if (e.target === o || (e.target.getAttribute && e.target.getAttribute("data-yop"))) { e.preventDefault(); o.remove(); }
     });
@@ -112,7 +131,7 @@
   // ===== 6. Vazifa topshirish: tajriba natijasini rasmga olish va Discord'ga yuborish =====
   var VZ = {
     forum: "savodxonlik-vazifalari",
-    rol: "To‘garak",
+    rol: t("rol"),
     // html2canvas-pro: zamonaviy CSS ranglarini (color(), oklch) ham tushunadi
     h2c: "https://cdn.jsdelivr.net/npm/html2canvas-pro@1.5.8/dist/html2canvas-pro.min.js"
   };
@@ -134,32 +153,32 @@
     ".ks-qadam code{background:#2b2d31;padding:1px 6px;border-radius:5px}";
 
   function darsNomi() {
-    var t = (document.title || "").split(/[·|]/)[0].trim();
-    return darsRaqam ? (darsRaqam + "-dars" + (t ? ". " + t.replace(/^\d+-(dars|mashg‘ulot|mashg'ulot)\s*[.·:]?\s*/i, "") : "")) : t;
+    // sarlavha: "20-mashg‘ulot · Raqamli xavfsizlik" / "Lesson 20 · Digital Security"
+    return (document.title || "").replace(/\s*[|].*$/, "").trim();
   }
   function ismOl() { try { return localStorage.getItem("ks-ism") || ""; } catch (x) { return ""; } }
   function ismSaqla(v) { try { localStorage.setItem("ks-ism", v); } catch (x) { } }
   function fayl(s) { return s.replace(/[\\\/:*?"<>|]+/g, "").replace(/\s+/g, "_").slice(0, 60); }
 
   function rolMatni() {
-    return "<div class='ks-rol'><b>To‘garakda onlayn qatnashmoqchimisiz?</b> Discord serverda <b>“" + VZ.rol + "”</b> rolini oling:" +
-      "<ol><li>Serverga kiring: <a href='" + SAYT.discord + "' target='_blank' rel='noopener' style='color:#7fb2f0'>taklif havolasi</a>.</li>" +
-      "<li>Chap yuqoridagi server nomini bosing → <b>Channels &amp; Roles</b> (Kanallar va rollar).</li>" +
-      "<li>Savollarda <b>“" + VZ.rol + "”</b>ni belgilang — darsxona va vazifa kanallari ochiladi.</li></ol></div>";
+    return "<div class='ks-rol'><b>" + t("rol_sar") + "</b> " + t("rol_ol").replace("%R", VZ.rol) + "" +
+      "<ol><li>" + t("rol_1") + " <a href='" + SAYT.discord + "' target='_blank' rel='noopener' style='color:#7fb2f0'>" + t("taklif") + "</a>.</li>" +
+      "<li>" + t("rol_2") + "</li>" +
+      "<li>" + t("rol_3").replace("%R", VZ.rol) + "</li></ol></div>";
   }
 
   function yoriqnoma(ok) {
-    var o = el("div", { "class": "ks-qadam", role: "dialog", "aria-label": "Vazifani topshirish" });
-    var n = darsRaqam ? darsRaqam + "-dars vazifalari" : "dars vazifalari";
+    var o = el("div", { "class": "ks-qadam", role: "dialog", "aria-label": t("vz_topsh") });
+    var n = darsRaqam ? darsRaqam + "-dars vazifalari" : "vazifalar";
     o.innerHTML = "<div>" +
-      (ok ? "<div class='ks-ok'>✅ Rasm saqlandi: <b>" + ok + "</b><br>U kompyuteringizdagi <b>Yuklab olingan fayllar</b> (Downloads) papkasida.</div>" : "") +
-      "<h3>Vazifani qanday topshiraman?</h3><ol>" +
-      "<li>Har bir tajribani bajaring, keyin tajriba yonidagi <b>📸 Natijani rasmga olish</b> tugmasini bosing.</li>" +
-      "<li>Rasm darrov qurilmangizga yuklab olinadi.</li>" +
-      "<li>Discord serverdagi <code>" + VZ.forum + "</code> forumiga kiring va <b>“" + n + "”</b> postini oching.</li>" +
-      "<li>Rasm(lar)ni shu postga yuboring. Har bir dars rasmi faqat o‘z postiga yuboriladi.</li></ol>" +
+      (ok ? "<div class='ks-ok'>" + t("saqlandi") + " <b>" + ok + "</b><br>" + t("yuklab_papka") + "</div>" : "") +
+      "<h3>" + t("qanday") + "</h3><ol>" +
+      "<li>" + t("q1") + "</li>" +
+      "<li>" + t("q2") + "</li>" +
+      "<li>" + t("q3").replace("%F", VZ.forum).replace("%N", n) + "</li>" +
+      "<li>" + t("q4") + "</li></ol>" +
       rolMatni() +
-      "<div class='ks-tg'><button data-yop='1'>Yopish</button><a class='ks-asosiy' href='" + SAYT.discord + "' target='_blank' rel='noopener'>Discord'ni ochish</a></div></div>";
+      "<div class='ks-tg'><button data-yop='1'>" + t("yopish") + "</button><a class='ks-asosiy' href='" + SAYT.discord + "' target='_blank' rel='noopener'>" + t("dc_och") + "</a></div></div>";
     o.addEventListener("click", function (e) {
       if (e.target === o || (e.target.getAttribute && e.target.getAttribute("data-yop"))) { o.remove(); }
     });
@@ -167,11 +186,11 @@
   }
 
   function ismSora(keyin) {
-    var o = el("div", { "class": "ks-qadam", role: "dialog", "aria-label": "Ismingiz" });
-    o.innerHTML = "<div><h3>Ismingizni yozing</h3>" +
-      "<div style='font-size:14px;color:#b9bcc2'>Rasm ustiga ismingiz, dars va sana yoziladi — ustoz kim bajarganini biladi. Bir marta so‘raladi.</div>" +
-      "<input type='text' maxlength='60' placeholder='Ism Familiya' value='" + ismOl().replace(/'/g, "&#39;") + "'>" +
-      "<div class='ks-tg'><button data-yop='1'>Bekor qilish</button><button class='ks-kok' data-ok='1'>Davom etish</button></div></div>";
+    var o = el("div", { "class": "ks-qadam", role: "dialog", "aria-label": t("ism_sar") });
+    o.innerHTML = "<div><h3>" + t("ism_sar") + "</h3>" +
+      "<div style='font-size:14px;color:#b9bcc2'>" + t("ism_izoh") + "</div>" +
+      "<input type='text' maxlength='60' placeholder='" + t("ism_ph") + "' value='" + ismOl().replace(/'/g, "&#39;") + "'>" +
+      "<div class='ks-tg'><button data-yop='1'>" + t("bekor") + "</button><button class='ks-kok' data-ok='1'>" + t("davom") + "</button></div></div>";
     var inp = o.querySelector("input");
     function ok() { var v = inp.value.trim(); if (v.length < 3) { inp.focus(); return; } ismSaqla(v); o.remove(); keyin(v); }
     o.addEventListener("click", function (e) {
@@ -209,7 +228,7 @@
     var muhr = el("div", { "class": "ks-muhr" },
       "<span>👤 <b>" + ism.replace(/</g, "&lt;") + "</b></span><span>📘 " + darsNomi().replace(/</g, "&lt;") + " · " + nomi.replace(/</g, "&lt;") + "</span><span>🕒 " + s.kun + " " + s.vaqt + "</span>");
     var eski = tugma.textContent;
-    tugma.disabled = true; tugma.textContent = "⏳ Tayyorlanmoqda…";
+    tugma.disabled = true; tugma.textContent = t("tayyor");
     blok.insertBefore(muhr, blok.firstChild);
     var fon = getComputedStyle(document.body).backgroundColor;
     if (!fon || fon === "rgba(0, 0, 0, 0)" || fon === "transparent") { fon = "#141517"; }
@@ -233,7 +252,7 @@
         yoriqnoma(nom);
       }, "image/png");
     }).catch(function () {
-      alert("Rasmga olib bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.\nYoki klaviaturada Win + Shift + S bosib, ekrandan rasm oling.");
+      alert(t("xato"));
     }).then(function () {
       muhr.remove(); tugma.disabled = false; tugma.textContent = eski;
     });
@@ -245,42 +264,54 @@
     var bloklar = [];
     [].forEach.call(document.querySelectorAll(".lab"), function (lab) {
       var teg = lab.querySelector(".lab-h .tag"), sar = lab.querySelector(".lab-h h4");
-      var nomi = ((teg ? teg.textContent.trim() : "Tajriba") + (sar ? " — " + sar.textContent.trim() : ""));
+      var nomi = ((teg ? teg.textContent.trim() : t("tajriba")) + (sar ? " — " + sar.textContent.trim() : ""));
       bloklar.push({ blok: lab, nomi: nomi, joy: lab.querySelector(".lab-h") });
     });
     var test = document.querySelector("section#test");
-    if (test) { bloklar.push({ blok: test, nomi: "Test natijasi", joy: null }); }
+    if (test) { bloklar.push({ blok: test, nomi: t("test_nat"), joy: null }); }
     bloklar.forEach(function (b) {
-      var t = el("button", { type: "button", "class": "ks-rasm", title: "Natijani rasm qilib yuklab olish (Discord'ga yuborish uchun)" }, "📸 Natijani rasmga olish");
-      t.addEventListener("click", function () { rasmgaOl(b.blok, b.nomi, t); });
-      if (b.joy) { b.joy.style.display = "flex"; b.joy.style.alignItems = "center"; b.joy.style.gap = "10px"; b.joy.appendChild(t); }
-      else { var j = el("div", { "class": "ks-rasm-joy" }); j.appendChild(t); b.blok.appendChild(j); }
+      var tb = el("button", { type: "button", "class": "ks-rasm", title: t("rasm_title") }, t("rasm_btn"));
+      tb.addEventListener("click", function () { rasmgaOl(b.blok, b.nomi, tb); });
+      if (b.joy) { b.joy.style.display = "flex"; b.joy.style.alignItems = "center"; b.joy.style.gap = "10px"; b.joy.appendChild(tb); }
+      else { var j = el("div", { "class": "ks-rasm-joy" }); j.appendChild(tb); b.blok.appendChild(j); }
     });
   }
 
   function qur() {
     if (!ruxsat) {
       var w = el("div", { "class": "ks-ogoh" },
-        "<div><b>Bu nusxa ruxsatsiz ko'chirilgan.</b><br>“Kompyuter savodxonligi” kursi mualliflik huquqi bilan himoyalangan.<br>" +
-        "Muallif: " + SAYT.muallif + "<br><br>Asl manba: <a href='" + SAYT.asl + "'>" + SAYT.asl + "</a></div>");
+        "<div>" + t("ogoh") + " " + SAYT.muallif + "<br><br>" + t("asl") + ": <a href='" + SAYT.asl + "'>" + SAYT.asl + "</a></div>");
       document.body.appendChild(w);
       return;
     }
     document.body.appendChild(el("div", { "class": "ks-suv", "aria-hidden": "true" }));
 
-    if (!ichki) { return; } // bosh sahifa (index.html) o'z tugmalariga ega
+    if (!ichki) { // bosh sahifa (index.html) o'z tugmalariga ega — faqat til tanlash
+      var tp = el("nav", { "class": "ks-panel", "aria-label": t("til") });
+      var th = "<span class='ks-til'>";
+      [["uz", "UZ"], ["en", "EN"], ["ru", "RU"], ["zh", "中文"]].forEach(function (x) {
+        th += "<a href='" + tilManzil(x[0]) + "' hreflang='" + x[0] + "'" + (x[0] === TIL ? " aria-current='true'" : "") + ">" + x[1] + "</a>";
+      });
+      tp.innerHTML = th + "</span>";
+      document.body.appendChild(tp);
+      return;
+    }
 
-    var p = el("nav", { "class": "ks-panel", "aria-label": "Kurs havolalari" });
+    var p = el("nav", { "class": "ks-panel", "aria-label": t("panel") });
     var vid = darsRaqam && SAYT.videolar[darsRaqam];
     var h = "";
-    if (vid) { h += "<a href='#' class='ks-yt' data-video='" + vid + "'>▶ Video dars</a>"; }
-    if (darsRaqam) { h += "<a href='#' class='ks-vz' style='background:#5865f2;border-color:#5865f2'>📤 Vazifa topshirish</a>"; }
-    h += "<a href='" + ildiz + "index.html'>☰ Kurs</a>";
+    var TB = { uz: "UZ", en: "EN", ru: "RU", zh: "中文" };
+    h += "<span class='ks-til' role='group' aria-label='" + t("til") + "'>";
+    ["uz", "en", "ru", "zh"].forEach(function (L) { h += "<a href='" + tilManzil(L) + "' hreflang='" + L + "'" + (L === TIL ? " aria-current='true'" : "") + ">" + TB[L] + "</a>"; });
+    h += "</span>";
+    if (vid) { h += "<a href='#' class='ks-yt' data-video='" + vid + "'>▶ " + t("video_dars") + "</a>"; }
+    if (darsRaqam) { h += "<a href='#' class='ks-vz' style='background:#5865f2;border-color:#5865f2'>" + t("vz_btn") + "</a>"; }
+    h += "<a href='" + ildiz + "index.html'>" + t("kurs") + "</a>";
     h += "<a href='" + SAYT.youtube + "' target='_blank' rel='noopener'>YouTube</a>";
     h += "<a href='" + SAYT.telegram + "' target='_blank' rel='noopener'>Telegram</a>";
     if (SAYT.discord) { h += "<a href='" + SAYT.discord + "' target='_blank' rel='noopener'>Discord</a>"; }
-    h += "<a href='" + SAYT.ilmiy + "' target='_blank' rel='noopener'>Muallif</a>";
-    h += "<a href='#' class='ks-tog' title='Panelni yig‘ish' aria-label='Panelni yig‘ish'>⋯</a>";
+    h += "<a href='" + SAYT.ilmiy + "' target='_blank' rel='noopener'>" + t("muallif") + "</a>";
+    h += "<a href='#' class='ks-tog' title='" + t("yigish") + "' aria-label='" + t("yigish") + "'>⋯</a>";
     p.innerHTML = h;
     p.addEventListener("click", function (e) {
       var a = e.target.closest("a");
