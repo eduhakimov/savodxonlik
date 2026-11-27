@@ -422,7 +422,7 @@
   if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", qur); } else { qur(); }
 })();
 
-/* ===IKON_BOSHI=== _kurslar/_dvigatel/ikon.js nusxasi (emoji -> SVG) */
+/* ===IKON_BOSHI=== _kurslar/_dvigatel/ikon.js nusxasi (emoji -> SVG, SVG matn ichidagilar ham) */
 /* ===== ikon.js — emojisiz interfeys: emoji va :ik-nom: belgilarini SVG ikonkalarga aylantiradi =====
  * Qoida: saytda emoji ishlatilmaydi. Muallif matnda :ik-nom: yozadi; eski emoji ham shu yerda ikonkaga almashtiriladi.
  * Tahrirlanadigan joylar (textarea, input, kod muharriri qatlami) va <script>/<style> ichiga tegilmaydi.
@@ -703,6 +703,7 @@
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), L = [], n;
     while ((n = w.nextNode())) { if (ANY_RE.test(n.data)) { L.push(n); } }
     L.forEach(aylantir);
+    svgMatn(root);
     if (root.querySelectorAll) { [].forEach.call(root.querySelectorAll("option"), function (o) { if (ANY_RE.test(o.text)) { o.text = tozaMatn(o.text); } }); }
     if (root.querySelectorAll) {
       [].forEach.call(root.querySelectorAll("[title],[aria-label],[placeholder]"), atr);
@@ -711,6 +712,41 @@
   }
   function tozaMatn(s) {
     return s.replace(new RegExp(TOKEN_RE.source + "|" + EMOJI_RE.source, "gu"), function (e, nom) { if (nom) { return ""; } var b = belgiNomi(e); return b.charAt(0) === "=" ? b.slice(1) : ""; }).replace(/^\s+/, "").replace(/\s{2,}/g, " ");
+  }
+  /* SVG <text>/<tspan> ichidagi emoji: yolg‘iz emoji — o‘lchamiga mos ichki SVG ikonka, aralash matnda — emoji olib tashlanadi */
+  function svgMatn(root) {
+    if (!root || !root.querySelectorAll) { return; }
+    var L = root.tagName === "text" ? [root] : [].slice.call(root.querySelectorAll("svg text"));
+    L.forEach(function (t) {
+      var s = t.textContent || ""; if (!ANY_RE.test(s)) { return; }
+      var q = s.replace(/[️︎]/g, "").trim(), m = q.match(new RegExp("^(?:" + TOKEN_RE.source + "|" + EMOJI_RE.source + ")$", "u"));
+      var nom = m ? (m[1] || belgiNomi(m[0])) : "";
+      if (nom && nom.charAt(0) !== "=" && t.parentNode) {
+        var bx; try { bx = t.getBBox(); } catch (e) { bx = null; }
+        if (bx && bx.height) {
+          var h = Math.max(bx.height, 8), ik = svg(nom);
+          ik.setAttribute("x", bx.x + (bx.width - h) / 2); ik.setAttribute("y", bx.y); ik.setAttribute("width", h); ik.setAttribute("height", h);
+          var f = t.getAttribute("fill") || getComputedStyle(t).fill; if (f && f !== "none") { ik.style.color = f; }
+          t.parentNode.replaceChild(ik, t); return;
+        }
+      }
+      /* matn boshidagi emoji: o‘rniga bo‘sh joy (em-space) qoldirib, ikonkani shu joyga qo‘yamiz */
+      var bosh = s.replace(/^\s+/, "").match(new RegExp("^(?:" + TOKEN_RE.source + "|" + EMOJI_RE.source + ")", "u"));
+      var bnom = bosh ? (bosh[1] || belgiNomi(bosh[0])) : "";
+      if (bnom && bnom.charAt(0) !== "=" && t.parentNode && !t.querySelector("tspan")) {
+        var qolgan = tozaMatn(s.replace(/^\s+/, "").slice(bosh[0].length));
+        t.textContent = " " + (qolgan ? " " + qolgan : "");
+        var b2; try { b2 = t.getBBox(); } catch (e) { b2 = null; }
+        if (b2 && b2.height) {
+          var h2 = b2.height * 0.85, ik2 = svg(bnom);
+          ik2.setAttribute("x", b2.x); ik2.setAttribute("y", b2.y + (b2.height - h2) / 2); ik2.setAttribute("width", h2); ik2.setAttribute("height", h2);
+          var f2 = t.getAttribute("fill") || getComputedStyle(t).fill; if (f2 && f2 !== "none") { ik2.style.color = f2; }
+          t.parentNode.insertBefore(ik2, t);
+        } else { t.textContent = qolgan; }
+        return;
+      }
+      var yangi = tozaMatn(s); if (yangi !== s) { t.textContent = yangi; }
+    });
   }
   function atr(e) { ["title", "aria-label", "placeholder"].forEach(function (a) { var v = e.getAttribute(a); if (v && ANY_RE.test(v)) { e.setAttribute(a, tozaMatn(v)); } }); }
   window.ikonka = function (nom) { return svg(nom); };
@@ -727,7 +763,7 @@
     aylanib(document.body);
     new MutationObserver(function (ms) {
       ms.forEach(function (m) {
-        if (m.type === "characterData") { aylantir(m.target); }
+        if (m.type === "characterData") { var pe = m.target.parentNode; if (pe && pe.namespaceURI === NS) { var tx = pe.closest ? pe.closest("text") : null; if (tx) { svgMatn(tx); } } else { aylantir(m.target); } }
         else { [].forEach.call(m.addedNodes, aylanib); if (m.type === "attributes") { atr(m.target); } }
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["title", "aria-label", "placeholder"] });
@@ -737,42 +773,3 @@
 
 /* ===IKON_OXIRI=== */
 
-/* ===SVG_EMOJI=== SVG <text> ichidagi emojilar (ikon.js ularga tegmaydi) -> ichki SVG ikonka */
-(function () {
-  "use strict";
-  if (window.__svgEmoji) { return; } window.__svgEmoji = 1;
-  var M = { "👁": "koz", "👀": "koz", "📁": "papka", "📂": "papka", "🔍": "qidiruv", "🔎": "qidiruv", "🔒": "qulf", "🔐": "qulf", "🔓": "qulf-ochiq",
-    "🗑": "axlat", "🖼": "rasm", "🎨": "rasm", "📷": "kamera", "📸": "kamera", "🎞": "video", "🎥": "video", "🔗": "havola", "💡": "yechim",
-    "🖹": "hujjat", "📄": "hujjat", "🖨": "hujjat", "📌": "joy", "📈": "osish", "🔈": "karnay", "🔊": "karnay", "🧑": "odam", "🏷": "eslatma",
-    "🐢": "kutish", "🖊": "qalam", "🖌": "qalam", "📋": "royxat", "🖥": "kompyuter", "📚": "kitob" };
-  var RE = /[\u{1F300}-\u{1FAFF}]️?/gu;
-  function bitta(t) {
-    var s = (t.textContent || "").replace(/️/g, "").trim();
-    var m = s.match(RE);
-    if (!m) { return; }
-    if (m.length === 1 && s === m[0] && M[s] && window.ikonka) {
-      var b; try { b = t.getBBox(); } catch (e) { return; }
-      var h = Math.max(b.height, 8), ik = window.ikonka(M[s]);
-      if (!ik) { return; }
-      ik.setAttribute("x", b.x + (b.width - h) / 2); ik.setAttribute("y", b.y);
-      ik.setAttribute("width", h); ik.setAttribute("height", h); ik.setAttribute("viewBox", "0 0 24 24");
-      var f = t.getAttribute("fill") || getComputedStyle(t).fill;
-      if (f && f !== "none") { ik.style.color = f; }
-      t.parentNode.replaceChild(ik, t);
-    } else {
-      t.textContent = t.textContent.replace(RE, "").replace(/^\s+/, "");
-    }
-  }
-  function aylan(root) {
-    if (!root || !root.querySelectorAll) { return; }
-    [].forEach.call(root.querySelectorAll("svg text, svg tspan"), function (t) { if (RE.test(t.textContent)) { RE.lastIndex = 0; bitta(t); } RE.lastIndex = 0; });
-  }
-  var kut = 0;
-  function ishga() {
-    aylan(document.body);
-    new MutationObserver(function () { if (kut) { return; } kut = setTimeout(function () { kut = 0; aylan(document.body); }, 60); })
-      .observe(document.body, { childList: true, subtree: true, characterData: true });
-  }
-  if (document.readyState === "loading") { document.addEventListener("DOMContentLoaded", function () { setTimeout(ishga, 0); }); } else { setTimeout(ishga, 0); }
-})();
-/* ===SVG_EMOJI_OXIRI=== */
