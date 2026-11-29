@@ -70,11 +70,13 @@
     ".ks-panel a,.ks-panel button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:rgba(20,21,23,.86);color:#fff;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.18)}" +
     ".ks-panel a:hover,.ks-panel button:hover{background:#1f5fa8}" +
     ".ks-panel .ks-yt{background:#c4302b;border-color:#c4302b}" +
-    ".ks-panel .ks-til{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:rgba(20,21,23,.86);border:1px solid rgba(127,127,127,.35)}" +
+    ".ks-panel .ks-til{display:inline-flex;flex-wrap:wrap;max-width:100%;gap:2px;padding:2px;border-radius:999px;background:rgba(20,21,23,.86);border:1px solid rgba(127,127,127,.35)}" +
     ".ks-panel .ks-til a{padding:6px 9px;border:0;box-shadow:none;background:transparent}" +
     ".ks-panel .ks-til a[aria-current]{background:#1f5fa8}" +
     ".ks-panel .ks-dt-l{padding:0 6px 0 8px;color:#cfd2d6;font-weight:600;display:inline-flex;align-items:center}" +
     ".ks-panel.ks-yopiq a:not(.ks-tog),.ks-panel.ks-yopiq .ks-til{display:none}" +
+    "/*moslash-v1*/img,video,canvas,iframe{max-width:100%}img,video{height:auto}pre{max-width:100%;overflow-x:auto}table{max-width:100%}button{max-width:100%}code,kbd,.menu{overflow-wrap:anywhere}.menu{white-space:normal}figure,.widget,.card{min-width:0;max-width:100%}.widget,figure{overflow-x:auto}@media (max-width:820px){main [style*='width:'],article [style*='width:'],.sec [style*='width:']{max-width:100%}}" +
+    "@media (max-width:480px){.ks-panel{right:8px;bottom:8px;max-width:calc(100vw - 16px);gap:4px;font-size:12px}.ks-panel{left:8px}.ks-panel a,.ks-panel button{padding:7px 9px;white-space:normal;max-width:100%;line-height:1.2}.ks-panel .ks-til a{padding:5px 7px}.ks-panel .ks-dt-l{display:none}}" +
     ".ks-oyna{position:fixed;inset:0;z-index:2147483002;background:rgba(0,0,0,.78);display:flex;align-items:center;justify-content:center;padding:16px}" +
     ".ks-oyna>div{width:min(960px,100%);background:#141517;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.5)}" +
     ".ks-oyna iframe{display:block;width:100%;aspect-ratio:16/9;border:0}" +
