@@ -20,7 +20,37 @@
     videolar: {
       18: "8yYQ-e3ZIfo",
       19: "3WZSfL98lT8",
-      20: "LPATGPZh_Sg"
+      20: "LPATGPZh_Sg",
+      21: "vy3La4O2MQE"
+    },
+    // Video qismlari: dars -> [[soniya, nom], ...] (YouTube tavsifidagi qismlar bilan bir xil). Bo'lmasa ro'yxat ko'rsatilmaydi.
+    videoQismlar: {
+      21: [
+        [0, "Kirish"],
+        [80, "Microsoft Office haqida"],
+        [280, "Word bilan tanishuv"],
+        [360, "Dars rejasi"],
+        [500, "Word oynasining tuzilishi"],
+        [720, "Word sozlamalari"],
+        [1100, "Amaliy mashq"],
+        [1340, "Buyruqlar qayerda joylashgan"],
+        [1560, "Fayl menyusi (Backstage)"],
+        [1720, "Hujjatni himoyalash"],
+        [2080, "Tezkor tugmalarni sozlash"],
+        [2360, "Matn bilan ishlash"],
+        [2700, "Klaviaturani tekshirish"],
+        [2940, "Hujjat yaratish va saqlash"],
+        [3020, "Tezkor tugmalar"],
+        [3260, "“Saqlash” va “Qanday saqlash” farqi"],
+        [3340, "Word fayl formatlari"],
+        [3700, "Amaliy ish"],
+        [3840, "Muammolar va yechimlari"],
+        [3900, "Xulosa va mustaqil ish"]
+      ]
+    },
+    // "Shu qismni videoda ko'rish" tugmalari: dars -> {bo'lim id: soniya}
+    videoBolim: {
+      21: {reja: 360, oyna: 500, ribbon: 1340, backstage: 1560, formatlar: 3260, amaliy: 3700, muammo: 3840, xulosa: 3900}
     },
     // ===== Kurs tuzilishi (boshqa kursga ko'chirilganda faqat shu qism o'zgaradi) =====
     forum: "savodxonlik-vazifalari",
@@ -134,17 +164,25 @@
     return bosh.concat(fayl).join("/") + location.hash;
   }
 
-  function videoOyna(id) {
-    var o = el("div", { "class": "ks-oyna", role: "dialog", "aria-label": t("video_dars") });
-    o.innerHTML =
-      "<div><iframe src='https://www.youtube-nocookie.com/embed/" + id + "?rel=0&modestbranding=1&autoplay=1&hl=" + TIL + "&cc_lang_pref=" + TIL + "&cc_load_policy=1' allow='autoplay; encrypted-media; picture-in-picture; fullscreen' allowfullscreen title='Video dars'></iframe>" +
-      "<p><span>" + darsRaqam + t("videosi") + " · " + SAYT.qisqa + "</span><span><a href='https://youtu.be/" + id + "' target='_blank' rel='noopener'>" + t("yt_och") + "</a> · <a href='#' data-yop='1'>" + t("yopish") + " ✕</a></span></p></div>";
-    o.addEventListener("click", function (e) {
-      if (e.target === o || (e.target.getAttribute && e.target.getAttribute("data-yop"))) { e.preventDefault(); o.remove(); }
-    });
-    document.addEventListener("keydown", function esc(e) { if (e.key === "Escape") { o.remove(); document.removeEventListener("keydown", esc); } });
-    document.body.appendChild(o);
+  // Dars videosi: suzuvchi pleyer (video-pleyer.js) — kerak bo'lganda yuklanadi
+  var vpYuk = null;
+  function videoYukla(ochish) {
+    var id = DARS && SAYT.videolar[DARS.kalit];
+    if (!id) { return; }
+    function ishga() {
+      if (!window.KSVP) { return; }
+      var kalit = DARS.kalit;
+      window.KSVP.init({ id: id, sarlavha: darsRaqam + t("videosi"), qismlar: SAYT.videoQismlar[kalit] || null, bolim: SAYT.videoBolim[kalit] || null });
+      if (ochish) { window.KSVP.ochish(); }
+    }
+    if (window.KSVP) { ishga(); return; }
+    if (!vpYuk) {
+      vpYuk = el("script", { src: ildiz + (TIL !== "uz" ? "../" : "") + "video-pleyer.js?v=1" });
+      document.head.appendChild(vpYuk);
+    }
+    vpYuk.addEventListener("load", ishga);
   }
+  function videoOyna() { videoYukla(true); }
 
   // ===== 6. Vazifa topshirish: tajriba natijasini rasmga olish va Discord'ga yuborish =====
   var VZ = {
@@ -348,7 +386,7 @@
     p.addEventListener("click", function (e) {
       var a = e.target.closest("a");
       if (!a) { return; }
-      if (a.getAttribute("data-video")) { e.preventDefault(); videoOyna(a.getAttribute("data-video")); }
+      if (a.getAttribute("data-video")) { e.preventDefault(); videoOyna(); }
       if (a.classList.contains("ks-vz")) { e.preventDefault(); yoriqnoma(""); }
       if (a.getAttribute("data-dt")) {
         e.preventDefault();
@@ -385,6 +423,7 @@
       if (window.ResizeObserver) { new ResizeObserver(balandlik).observe(p); } else { window.addEventListener("resize", balandlik); }
     } catch (x) { }
     try { vazifaTugmalari(); } catch (x) { }
+    try { if (vid) { videoYukla(false); } } catch (x) { }
     // Darsning yuqori panelida ham dastur tili tugmasi (dars paytida doim ko'z oldida)
     try {
       var tbBtn = darsRaqam && document.querySelector(".tb-btn");
