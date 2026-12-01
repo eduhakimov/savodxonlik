@@ -997,7 +997,24 @@
     var qutiK = joy ? null : el("div", "da-suz");
     var cls = joy ? "icon-btn da-btn" : "da-btn";
     var bTaq = tugma(cls, "taq", T.taq), bFull = fsBor ? tugma(cls + " da-fs", "full", T.full) : null, bYor = tugma(cls + " da-yor", "yordam", T.yordam);
-    var qoshiladi = [bTaq, bFull, bYor].filter(Boolean);
+    // ---- dastur (Word/Excel/Windows) menyu tili: EN / RU — faqat dars sahifalarida; taqdimot panelida ham bor ----
+    var darsmi = /\/\d{1,2}-dars[^\/]*$/.test(decodeURIComponent(location.pathname));
+    function dtTugma(qayer) {
+      if (!darsmi) { return null; }
+      var ru = ol("ks-dt") === "ru";
+      var nom = "Dastur tili / Язык программы: " + (ru ? "RU → EN" : "EN → RU");
+      var b = el("button", (qayer ? qayer + " " : "") + "da-dt", "<b style='font:700 13px/1 sans-serif;white-space:nowrap'>" + (ru ? "RU" : "EN") + "</b>");
+      b.type = "button"; b.title = nom; b.setAttribute("aria-label", nom);
+      b.addEventListener("click", function (e) {
+        e.preventDefault(); e.stopPropagation();
+        saqla("ks-dt", ru ? "en" : "ru");
+        try { if (document.body.classList.contains("da-taq")) { sessionStorage.setItem("da-davom", String(joriy)); } } catch (x) { }
+        location.reload();
+      });
+      return b;
+    }
+    var bDt = dtTugma(cls);
+    var qoshiladi = [bDt, bTaq, bFull, bYor].filter(Boolean);
     if (BOSH && !(joy && joy.querySelector("a[href*='eduhakimov.github.io/']"))) { // kurs bosh sahifasi: muallif saytiga "uy" tugmasi
       var uy = el("a", cls, IK.uy); uy.href = "https://eduhakimov.github.io/"; uy.title = T.uy; uy.setAttribute("aria-label", T.uy); qoshiladi.unshift(uy);
     }
@@ -1018,7 +1035,8 @@
     var pKichik = tugma("da-kk", "kichik", T.kichik), pKatta = tugma("da-kk", "katta", T.katta);
     var pRoy = tugma("", "royxat", T.royxat), pParda = tugma("", "parda", T.parda);
     var pFull = fsBor ? tugma("", "full", T.full) : null, pTema = temaBtn ? tugma("", "tema", T.tema) : null, pChiq = tugma("", "chiq", T.chiq);
-    [pOld, son, pKel, el("span", "da-ch"), pKichik, pKatta, el("span", "da-ch da-ch2"), pRoy, pParda, pFull, pTema, pChiq, el("span", "da-mu", "© Hakimov B.M.")]
+    var pDt = dtTugma("");
+    [pOld, son, pKel, el("span", "da-ch"), pKichik, pKatta, el("span", "da-ch da-ch2"), pDt, pRoy, pParda, pFull, pTema, pChiq, el("span", "da-mu", "© Hakimov B.M.")]
       .forEach(function (x) { if (x) { bar.appendChild(x); } });
     body.appendChild(bar);
 
@@ -1065,6 +1083,8 @@
       requestAnimationFrame(function () { qaytaChiz(); try { sl[joriy].scrollIntoView({ block: "start", behavior: "instant" }); } catch (e) { sl[joriy].scrollIntoView(); } });
     }
     function almashtir() { if (taq) { chiq(); } else { kir(); } }
+    // dastur tili almashtirilganda taqdimot o'sha slayddan davom etadi
+    setTimeout(function () { try { var d = sessionStorage.getItem("da-davom"); if (d !== null) { sessionStorage.removeItem("da-davom"); kir(+d); } } catch (x) { } }, 400);
     function keyingiSlayd() {
       if (joriy < sl.length - 1) { korsat(joriy + 1); }
     }
