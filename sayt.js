@@ -385,6 +385,25 @@
       if (window.ResizeObserver) { new ResizeObserver(balandlik).observe(p); } else { window.addEventListener("resize", balandlik); }
     } catch (x) { }
     try { vazifaTugmalari(); } catch (x) { }
+    // Darsning yuqori panelida ham dastur tili tugmasi (dars paytida doim ko'z oldida)
+    try {
+      var tbBtn = darsRaqam && document.querySelector(".tb-btn");
+      if (tbBtn) {
+        var ru = dasturTili() === "ru";
+        var dtb = el("button", { "class": tbBtn.className.replace(/on/, "") + " ks-dt-tb" });
+        dtb.type = "button";
+        dtb.title = t("dt_izoh");
+        dtb.setAttribute("aria-label", t("dt_izoh"));
+        dtb.textContent = "Dastur: " + (ru ? "RU" : "EN");
+        dtb.style.cssText = "width:auto;padding:0 10px;white-space:nowrap;font:700 12px/1 sans-serif";
+        dtb.addEventListener("click", function (e) {
+          e.preventDefault(); e.stopPropagation();
+          try { localStorage.setItem("ks-dt", ru ? "en" : "ru"); } catch (x) { }
+          location.reload();
+        });
+        tbBtn.parentNode.insertBefore(dtb, tbBtn);
+      }
+    } catch (x) { }
     if (darsRaqam && dasturTili() === "ru") { dasturRu(); }
   }
 
