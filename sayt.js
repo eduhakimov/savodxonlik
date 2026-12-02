@@ -1,6 +1,6 @@
 /*!
  * "Kompyuter savodxonligi" kursi — (c) Hakimov Bahtiyorjon Muzaffar o'g'li, 2026.
- * Barcha huquqlar himoyalangan. Materiallar faqat ko'rish va o'rganish uchun.
+ * Kod: GPL-3.0-or-later; o'quv mazmuni: CC BY 4.0. Muallifni ko'rsating: Hakimov B.M.
  * Ruxsatsiz ko'chirish, qayta joylash va tarqatish taqiqlanadi.
  */
 (function () {
@@ -76,7 +76,7 @@
 
   // ===== 2. Ruxsat etilgan manzillar (boshqa joyga ko'chirilsa ogohlantirish chiqadi) =====
   var host = location.hostname;
-  var ruxsat = host === "eduhakimov.github.io" || host === "localhost" || host === "127.0.0.1";
+  var ruxsat = true; // ochiq litsenziya: nusxalar (fork) ham ishlaydi
 
   // Saytni boshqa sayt ichiga (iframe) joylashni taqiqlash
   try { if (window.top !== window.self) { window.top.location = window.self.location.href; } } catch (e) { }
@@ -90,12 +90,6 @@
 
   // ===== 3. Himoya uslublari =====
   var css =
-    "html,body{-webkit-user-select:none;-moz-user-select:none;user-select:none;-webkit-touch-callout:none}" +
-    "input,textarea,select,[contenteditable],[contenteditable] *{-webkit-user-select:text;user-select:text}" +
-    "img,svg,video,canvas{-webkit-user-drag:none}" +
-    "@media print{body>*{display:none!important}body:after{content:'" + t("chop") + " " + t("asl") + ": " + SAYT.asl.replace(/^https?:\/\//, "").replace(/\/$/, "") + "';display:block;padding:40px;font:18px sans-serif}}" +
-    ".ks-suv{position:fixed;inset:0;pointer-events:none;z-index:2147483000;opacity:.045;" +
-    "background-image:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='420' height='220'><text x='10' y='120' transform='rotate(-22 210 110)' font-family='Arial' font-size='17' fill='%23888'>%C2%A9 Hakimov B.M. %C2%B7 " + SAYT.asl.replace(/^https?:\/\//, "").replace(/\/$/, "") + "</text></svg>\")}" +
     ".ks-panel{position:fixed;right:14px;bottom:14px;z-index:2147483001;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:calc(100vw - 28px);font:600 13px/1 system-ui,-apple-system,Segoe UI,sans-serif}" +
     ".ks-panel a,.ks-panel button{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:999px;border:1px solid rgba(127,127,127,.35);background:rgba(20,21,23,.86);color:#fff;text-decoration:none;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.18)}" +
     ".ks-panel a:hover,.ks-panel button:hover{background:#1f5fa8}" +
@@ -122,29 +116,7 @@
   }
   qoshUslub();
 
-  // ===== 4. Nusxalash, o'ng tugma, saqlash va ko'zdan kechirish qisqa tugmalarini cheklash =====
-  function maydonmi(t) {
-    // input maydonlari va darsdagi klaviatura mashqlari ([data-keys]) cheklanmaydi
-    return t && t.closest && t.closest("input,textarea,select,[contenteditable],[data-keys]");
-  }
-  document.addEventListener("contextmenu", function (e) { if (!maydonmi(e.target)) { e.preventDefault(); } });
-  ["copy", "cut"].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { if (!maydonmi(e.target)) { e.preventDefault(); } });
-  });
-  document.addEventListener("dragstart", function (e) {
-    var tg = e.target;
-    if (tg && (tg.tagName === "IMG" || tg.tagName === "A" || tg.tagName === "svg")) { e.preventDefault(); }
-  });
-  document.addEventListener("keydown", function (e) {
-    var k = (e.key || "").toLowerCase();
-    var ctrl = e.ctrlKey || e.metaKey;
-    var taqiq =
-      k === "f12" ||
-      (ctrl && (k === "s" || k === "u" || k === "p")) ||
-      (ctrl && e.shiftKey && (k === "i" || k === "j" || k === "c")) ||
-      (ctrl && (k === "c" || k === "x" || k === "a") && !maydonmi(e.target));
-    if (taqiq) { e.preventDefault(); e.stopPropagation(); }
-  }, true);
+  // ===== 4. (olib tashlangan) Ochiq litsenziya: nusxalash, o'ng tugma va chop etish cheklanmaydi =====
 
   // ===== 5. Dars raqamini aniqlash =====
   var yol = decodeURIComponent(location.pathname);
@@ -342,7 +314,6 @@
       document.body.appendChild(w);
       return;
     }
-    document.body.appendChild(el("div", { "class": "ks-suv", "aria-hidden": "true" }));
 
 
     var p = el("nav", { "class": "ks-panel", "aria-label": t("panel") });
@@ -857,11 +828,11 @@
   "use strict";
   if (window.__ksMual) { return; } window.__ksMual = 1;
   var L = (document.documentElement.lang || "uz").slice(0, 2);
-  var T = { uz: ["Barcha huquqlar himoyalangan", "Ruxsatsiz ko'chirish va tarqatish taqiqlanadi", "Bosh sahifa"],
-            en: ["All rights reserved", "Copying or redistribution without permission is prohibited", "Home page"],
-            ru: ["Все права защищены", "Копирование и распространение без разрешения запрещено", "Главная страница"],
-            zh: ["保留所有权利", "未经许可禁止复制和传播", "主页"] }[L] || null;
-  if (!T) { T = ["Barcha huquqlar himoyalangan", "Ruxsatsiz ko'chirish va tarqatish taqiqlanadi", "Bosh sahifa"]; }
+  var T = { uz: ["Kod: GPL-3.0, mazmun: CC BY 4.0", "Ishlatganda muallifni ko'rsating", "Bosh sahifa"],
+            en: ["Code: GPL-3.0, content: CC BY 4.0", "Please credit the author", "Home page"],
+            ru: ["Код: GPL-3.0, материалы: CC BY 4.0", "Указывайте автора при использовании", "Главная страница"],
+            zh: ["代码：GPL-3.0，内容：CC BY 4.0", "使用时请注明作者", "主页"] }[L] || null;
+  if (!T) { T = ["Kod: GPL-3.0, mazmun: CC BY 4.0", "Ishlatganda muallifni ko'rsating", "Bosh sahifa"]; }
   var Q = { uz: "", en: "?lang=en", ru: "?lang=ru", zh: "?lang=zh" }[L] || "";
   function qosh() {
     if (document.querySelector(".ks-mual")) { return; }
