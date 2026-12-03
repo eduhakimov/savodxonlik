@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanoq sistemalarini his qil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: do'stona, qiziqarli, Gen Z; lekin har fakt aniq
+   IDEA: avtomobil probeg hisoblagichi (odometr): raqamlar tugasa, chapga 1 o'tadi
+   PICTURE: tepada katta odometr, asosni almashtirib his qilasiz; pastda tajriba laboratoriyasi
+   COLOUR: elektr ko'k maydon, sariq urg'u, marjon qizil ogohlantirish; TYPE: Unbounded sarlavha, Inter matn, JetBrains Mono raqam
+   LAYOUT: ketma-ket bandlar, kartalar to'ri, telefonda bir ustun */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1017);--ink:light-dark(#111318,#eef0f6);--mut:light-dark(#5a6070,#9aa1b4);--line:light-dark(#e2e5ee,#252a3a);--card:light-dark(#f3f5fb,#161a26);--blue:#2b50ff;--blue2:light-dark(#2b50ff,#7d93ff);--yel:#ffd23f;--cor:light-dark(#e8414a,#ff7b80);--ok:light-dark(#13804a,#6fe0a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}.wrap{max-width:1200px;margin:0 auto}
+h1,h2,h3{font-family:Unbounded,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .45em}h1{font-size:clamp(32px,5.4vw,54px)}h2{font-size:clamp(26px,3.6vw,38px)}h3{font-size:19px;line-height:1.25}
+p{max-width:68ch;margin:.5em 0}.mut{color:var(--mut)}.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--ink);background:transparent;cursor:pointer;font-weight:600}
+.btn.on,.btn.pri{background:var(--ink);color:var(--bg)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tap:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,select{min-height:44px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg)}
+input[type=range]{padding:0;border:0;accent-color:var(--blue2);width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.card{background:var(--card);border-radius:20px;padding:clamp(16px,2.4vw,26px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--yel);color:#111318}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--card);font-size:15px;font-weight:600}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}html{scroll-padding-top:72px}
+.fig{position:relative;min-height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff}.hero .mut{color:#dfe5ff}
+.hero .btn{border-color:#fff;color:#fff}.hero .btn.on{background:#fff;color:var(--blue)}
+.odo{margin:22px 0 10px;background:#0b1240;border-radius:22px;padding:clamp(14px,3vw,28px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.35)}
+.dig{display:flex;gap:clamp(4px,1vw,10px);justify-content:center;flex-wrap:nowrap}
+.dig span{flex:1 1 0;max-width:96px;display:grid;place-items:center;aspect-ratio:3/4;border-radius:12px;background:linear-gradient(#1b2560,#0f1748 48%,#0a1038 52%,#151f55);font:700 clamp(20px,6vw,64px) "JetBrains Mono",monospace;color:#fff;position:relative;overflow:hidden}
+.dig span.roll{animation:roll .28s ease-out}
+.dig span.max{color:var(--yel)}
+@keyframes roll{from{transform:translateY(-35%);opacity:.2}to{transform:none;opacity:1}}
+.wts{display:flex;gap:clamp(4px,1vw,10px);justify-content:center;margin-top:6px}.wts i{flex:1 1 0;max-width:96px;text-align:center;font:12px "JetBrains Mono",monospace;color:#aab6ff;font-style:normal;overflow-wrap:anywhere}
+.same{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.same div{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 12px;font-size:13px}.same b{display:block;font:700 18px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.msg{min-height:1.6em;font-weight:700;color:var(--yel)}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Sanoq sistemalarini yodlamang, his qiling</h1>
+  <p class="mut">Butun mavzu bitta g'oyaga borib taqaladi: <b style="color:#fff">raqamlar tugadi, chapga 1 o'tdi.</b> Mashinadagi probeg hisoblagichini eslang. Pastdagi asosni tanlab, “+1” ni bosing va o'sha momentni his qiling.</p>
+  <div class="row" id="baseChips" role="group" aria-label="Asos"></div>
+  <div class="odo">
+    <div class="dig" id="odo"></div>
+    <div class="wts" id="wts"></div>
+  </div>
+  <div class="row"><button class="btn on" id="plus">+1</button><button class="btn" id="plus10">+10</button><button class="btn" id="auto">▶ Avto</button><button class="btn" id="zero">0 ga qaytarish</button><span class="mono" id="nDec" style="margin-left:auto;font-size:20px"></span></div>
+  <p class="msg" id="odoMsg" aria-live="polite"></p>
+  <div class="same" id="same"></div>
+</div></header>
+
+<nav class="scroll" aria-label="Bo'limlar">
+  <a href="#sir">Asosiy sir</a><a href="#tarix">Tarix</a><a href="#oila">Barcha sistemalar</a><a href="#lab">His qilish laboratoriyasi</a><a href="#nega2">Nega aynan 2?</a><a href="#xato">Nega tushunmaymiz?</a><a href="#dunyo">Nega hamma joyda bir xil?</a><a href="#hayot">Hayotda</a><a href="#test">Mini-test</a>
+</nav>
+
+<style>
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.three .card b.big{display:block;font:800 clamp(26px,3.4vw,36px) "JetBrains Mono",monospace;color:var(--blue2);margin:4px 0}
+@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="sir"><div class="wrap">
+  <h2>Asosiy sir: siz buni allaqachon bilasiz</h2>
+  <p>Har bir sanoq sistemasi bitta savolga javob: <b>nechta raqam bor, keyin “chapga 1” bo'ladi?</b> Shu son sistema <b>asosi</b> deyiladi. Siz hayotda bir nechta asosda bilmasdan hisoblaysiz:</p>
+  <div class="three">
+    <div class="card"><span class="tag">60 lik</span><b class="big">1:15</b><p>75 daqiqa “1 soat 15 daqiqa” bo'ladi. Daqiqalar 59 dan keyin tugaydi, chapga 1 soat o'tadi. Bu 60 lik sistema, Bobildan qolgan.</p></div>
+    <div class="card"><span class="tag">64 lik</span><b class="big">2 | 2</b><p>Minecraft'da 130 ta blok: 2 ta to'liq “stack” (64 tadan) va yana 2 ta. Inventar 64 lik sistemada ishlaydi.</p></div>
+    <div class="card"><span class="tag">12 lik</span><b class="big">1 yil 3 oy</b><p>15 oy = 1 yil 3 oy. 11 oydan keyin “chapga 1 yil” o'tadi. Tuxum ham “o'n ikkilab” (dyujina) sotiladi.</p></div>
+  </div>
+  <p style="margin-top:18px"><b>Demak:</b> ikkilik sistema yangi “til” emas. Bu o'sha soat, faqat daqiqalar 1 dan keyin tugaydi. O'nlik sistemamiz ham alohida emas, shunchaki 10 ta barmog'imiz bor.</p>
+</div></section>
+
+<style>
+.tl{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(250px,300px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
+.tl .card{scroll-snap-align:start;border-top:6px solid var(--blue2)}
+.tl .yr{font:800 22px Unbounded,sans-serif;color:var(--blue2)}
+.tl .card.uz{border-top-color:var(--yel)}
+</style>
+<section class="band" id="tarix" style="background:var(--card)"><div class="wrap">
+  <h2>Qayerdan kelib chiqqan: 20 000 yillik hikoya</h2>
+  <p class="mut">Odamlar har doim nima bilan sanasa, sistema shunga moslashgan: barmoq, barmoq bo'g'imi, keyin chiroq va tranzistor. O'ngga suring.</p>
+  <div class="row" style="margin:10px 0"><button class="btn" id="tlPrev" aria-label="Oldingi">←</button><button class="btn" id="tlNext" aria-label="Keyingi">→</button></div>
+  <div class="tl" id="tl" tabindex="0"></div>
+</div></section>
+
+<style>
+.fam{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px;margin-top:18px}
+.fam .card{display:flex;flex-direction:column;gap:6px;border:2px solid transparent}
+.fam .card.sel{border-color:var(--blue2)}
+.fam .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.fam .hd b{font:800 34px Unbounded,sans-serif;color:var(--blue2)}
+.fam .dg{font:14px "JetBrains Mono",monospace;color:var(--mut);overflow-wrap:anywhere}
+.fam ul{margin:0;padding-left:20px}.fam li{margin:2px 0}
+.pro{color:var(--ok);font-weight:700}.con{color:var(--cor);font-weight:700}
+.lens{margin-top:22px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.bar .t{height:28px;border-radius:8px;background:var(--line);overflow:hidden}.bar .t i{display:flex;align-items:center;height:100%;background:var(--blue2);padding-left:8px;color:#fff;font:12px "JetBrains Mono",monospace;white-space:nowrap;overflow:hidden;transition:width .3s}
+.bar span:last-child{text-align:right;font-family:"JetBrains Mono",monospace}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut)}
+td.n{text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section class="band" id="oila"><div class="wrap">
+  <h2>Barcha sanoq sistemalari: kim, qayerda, nega</h2>
+  <p>Har bir sistema biror muammoni yechish uchun tanlangan. Ularning hammasi bitta qoidaga bo'ysunadi, farqi faqat <b>“qachon chapga 1 o'tadi”</b> va shu narsa nimaga qulay ekanida.</p>
+  <div class="fam" id="fam"></div>
+
+  <div class="lens card">
+    <h3>His qiling: bitta son, turli uzunlik</h3>
+    <p class="mut">Raqamlar qancha ko'p bo'lsa, son shuncha qisqa yoziladi, lekin ko'proq belgini yodlash kerak bo'ladi. Bu asosiy murosa (trade-off).</p>
+    <label class="row" style="gap:12px">Son (o'nlikda) <input id="lenN" type="number" min="1" max="999999999" value="2026" style="width:12em"></label>
+    <div id="bars" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h3>Taqqoslash jadvali</h3>
+    <table class="stack"><thead><tr><th>Asos</th><th>Raqamlar soni</th><th>Qoldiqsiz bo'linadi</th><th>Odamga qulay</th><th>Mashinaga qulay</th><th>Bugun qayerda</th></tr></thead><tbody id="cmp"></tbody></table>
+  </div>
+</div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:18px}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.lab .card{background:var(--bg);border:2px solid var(--line)}
+.pz{display:grid;gap:6px;margin-top:10px}
+.pz div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2em;gap:8px;align-items:center;font:15px "JetBrains Mono",monospace;padding:6px 10px;border-radius:10px;background:var(--card)}
+.pz div b{overflow-wrap:anywhere}.pz .y{color:var(--ok)}.pz .x{color:var(--cor)}
+.hands{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+.hand{display:flex;gap:6px;align-items:flex-end}
+.tap{width:42px;border-radius:20px 20px 12px 12px;border:2px solid var(--ink);background:var(--card);cursor:pointer;display:grid;align-content:end;justify-items:center;padding:4px 0;font:12px "JetBrains Mono",monospace;transition:transform .15s,background .15s}
+.tap.on{background:var(--yel);color:#111318;transform:translateY(-8px)}
+.joints{display:grid;grid-template-columns:repeat(4,46px);gap:6px;justify-content:center}
+.joints .tap{width:46px;height:40px;border-radius:10px;align-content:center}
+.lefts{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.lefts .tap{height:56px}
+.res{font:800 clamp(28px,4vw,42px) "JetBrains Mono",monospace;color:var(--blue2);text-align:center}
+.mode{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+<section class="band" id="lab" style="background:var(--card)"><div class="wrap">
+  <h2>His qilish laboratoriyasi</h2>
+  <p>To'rtta tajriba. Har biri bitta savolga javob beradi: <b>nega aynan shu sistema tanlangan?</b></p>
+  <div class="lab">
+    <div class="card">
+      <span class="tag">1-tajriba</span>
+      <h3>Pitsani bo'lish: nega soatda 60, yilda 12?</h3>
+      <p class="mut">1 ta pitsani necha do'stga bo'lasiz? Har bir sistemada ulush qanday yozilishini ko'ring. Yashil: aniq tugaydi. Qizil: cheksiz davom etadi.</p>
+      <label>Do'stlar soni: <b id="pzN">3</b><input type="range" id="pz" min="2" max="12" value="3"></label>
+      <div class="pz" id="pzOut"></div>
+      <p id="pzMsg" style="font-weight:600"></p>
+    </div>
+    <div class="card">
+      <span class="tag">2-tajriba</span>
+      <h3>Barmoqlar: bir qo'lda qanchagacha sanaysiz?</h3>
+      <div class="mode" role="group" aria-label="Usul"><button class="btn on" data-m="2">Ikkilik barmoqlar</button><button class="btn" data-m="60">Bobilcha bo'g'imlar</button></div>
+      <div id="m2">
+        <p class="mut">Odatda 10 ta barmoq bilan 10 gacha sanaymiz. Har barmoqni “0 yoki 1” desak, <b>1023</b> gacha sanash mumkin! Barmoqlarni bosing.</p>
+        <div class="hands" id="fing"></div>
+        <div class="res" id="fRes">0</div><p class="mut" id="fSum" style="text-align:center;max-width:none"></p>
+      </div>
+      <div id="m60" hidden>
+        <p class="mut">Qadimgi Sharqda o'ng qo'lning bosh barmog'i bilan qolgan 4 barmoqning <b>12 ta bo'g'imini</b> sanashgan. Har 12 ta tugaganda chap qo'lda bitta barmoq bukilgan. 5 × 12 = <b>60</b>. Soat va daqiqalar shu yerdan!</p>
+        <div class="joints" id="jts" aria-label="O'ng qo'l bo'g'imlari"></div>
+        <div class="lefts" id="lft" aria-label="Chap qo'l barmoqlari"></div>
+        <div class="res" id="jRes">0</div>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag">3-tajriba</span>
+      <h3>Kompyuter 0.1 ni ham bilmaydi</h3>
+      <p class="mut">O'nlikdagi 0.1 ikkilikda cheksiz davom etadi (xuddi 1/3 = 0.333… kabi). Shuning uchun kompyuter uni yaxlitlab saqlaydi. Brauzeringizning o'zi hozir hisobladi:</p>
+      <p class="mono" style="font-size:20px">0.1 + 0.2 = <b id="fp" style="color:var(--cor)"></b></p>
+      <p class="mono" style="font-size:14px;overflow-wrap:anywhere">0.1<sub>10</sub> = 0.0001100110011001100110011…<sub>2</sub></p>
+      <p>Shu sababli bank va kassa dasturlari pulni “so'm” emas, “tiyin” (butun son) qilib saqlaydi. Sistemalar farqi real pulga ta'sir qiladi.</p>
+    </div>
+    <div class="card">
+      <span class="tag">4-tajriba</span>
+      <h3>Rim raqamlari: nolsiz hayot</h3>
+      <p class="mut">Rim sistemasi pozitsion emas: “I” har joyda 1 ga teng, nol yo'q. Yozib ko'ring va uzunligini his qiling.</p>
+      <label class="row" style="gap:12px">Son (1–3999) <input id="rom" type="number" min="1" max="3999" value="1888" style="width:8em"></label>
+      <p class="mono" style="font-size:clamp(20px,3vw,28px);overflow-wrap:anywhere;margin:12px 0"><b id="romOut"></b></p>
+      <p id="romMsg"></p>
+      <p class="mut">Endi “MDCCCLXXXVIII × XLVII” ni ustunlab ko'paytirishga harakat qilib ko'ring. Imkonsiz. Shuning uchun Yevropa Al-Xorazmiy olib kelgan pozitsion raqamlarga o'tdi.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.noise{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:760px){.noise{grid-template-columns:minmax(0,1fr)}}
+.noise .card{background:var(--bg);border:2px solid var(--line)}
+.err{font:800 clamp(30px,4vw,44px) "JetBrains Mono",monospace}
+</style>
+<section class="band" id="nega2"><div class="wrap">
+  <h2>Nega kompyuter aynan ikkilikni tanlagan?</h2>
+  <p>Kompyuter ichida raqam bu <b>kuchlanish</b> (simdagi tok). Chiroq o'chirgichini tasavvur qiling: “yoqilgan yoki o'chirilgan” holatini xato o'qish qiyin. Endi xira yoqiladigan chiroqda (dimmer) 10 xil yorqinlikni ajratishni tasavvur qiling. Har qanday simda <b>shovqin</b> bor: harorat, eskirish, qo'shni simlar. Shovqinni oshirib, nima bo'lishini ko'ring.</p>
+  <label style="display:block;max-width:520px;margin-top:10px">Shovqin darajasi: <b id="nzV">8%</b><input type="range" id="nz" min="0" max="25" value="8"></label>
+  <div class="noise">
+    <div class="card"><h3>Ikkilik: 2 ta daraja</h3><div class="fig" id="f2"><svg role="img" aria-label="Ikkilik signal"></svg></div><p>Xato o'qilgan: <span class="err" id="e2" style="color:var(--ok)"></span></p></div>
+    <div class="card"><h3>O'nlik: 10 ta daraja</h3><div class="fig" id="f10"><svg role="img" aria-label="O'nlik signal"></svg></div><p>Xato o'qilgan: <span class="err" id="e10" style="color:var(--cor)"></span></p></div>
+  </div>
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>Ishonchlilik</h3><p>Ikki holat orasidagi “masofa” eng katta, shovqin raqamni almashtira olmaydi.</p></div>
+    <div class="card"><h3>Arzon va kichik</h3><p>Tranzistor 2 holatda ishlasa, uni milliardlab, bir necha nanometr qilib yasash mumkin.</p></div>
+    <div class="card"><h3>Mantiq bilan bir xil</h3><p>Jorj Bul mantig'i: “rost / yolg'on”. 1 va 0 hisoblash bilan mantiqni bitta sxemaga birlashtiradi.</p></div>
+    <div class="card"><h3>Kamchiligi</h3><p>Sonlar juda uzun bo'ladi (1000 = 1111101000). Shuning uchun odamlar uchun 16 likni “qisqartma” sifatida ishlatamiz.</p></div>
+  </div>
+  <p class="mut" style="margin-top:14px">ENIAC (1945) o'nlik kompyuter edi, “Setun” (1958) esa uchlik. Ikkalasi ham ishladi, lekin sanoat ikkilikni tanladi, chunki u eng arzon va ishonchli chiqdi.</p>
+</div></section>
+
+<style>
+.myth{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:12px;margin-top:16px}
+.flip{min-height:190px;border-radius:20px;border:2px solid var(--ink);background:var(--bg);padding:18px;text-align:left;cursor:pointer;display:grid;align-content:start;gap:8px}
+.flip .a{display:none}.flip.open{background:var(--yel);color:#111318;border-color:var(--yel)}.flip.open .q{display:none}.flip.open .a{display:block}
+.flip small{font-size:13px;font-weight:700;opacity:.7}
+.tips{counter-reset:t;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.tips .card{position:relative;padding-top:44px}.tips .card::before{counter-increment:t;content:counter(t);position:absolute;top:12px;left:18px;font:800 22px Unbounded,sans-serif;color:var(--blue2)}
+</style>
+<section class="band" id="xato" style="background:var(--card)"><div class="wrap">
+  <h2>Nega ko'pchilik buni noto'g'ri tushunadi yoki umuman tushunmaydi?</h2>
+  <p>Asosiy sabab: <b>o'nlik sistema biz uchun havodek</b>. Biz uni sezmaymiz, chunki tug'ilgandan beri unda yashaymiz. Maktabda esa boshqa sistemalar “bo'l, qoldiqni yoz” degan formulalar bilan o'rgatiladi, ma'nosi tushuntirilmaydi. Natijada bilim yodlangan algoritmga aylanadi va tez unutiladi. Kartani bosing:</p>
+  <div class="myth" id="myths"></div>
+  <h3 style="margin-top:28px">Miyani qanday sozlash kerak: 4 ta lifehack</h3>
+  <div class="tips">
+    <div class="card"><b>“10” ni “o'n” deb o'qimang.</b><p>Ikkilikdagi 10 bu “bir-nol”, ya'ni ikki. “10” har qaysi sistemada “asosning o'zi” degani.</p></div>
+    <div class="card"><b>Odometrni tasavvur qiling.</b><p>Har qanday o'girish bu “raqamlar tugadi, chapga 1” jarayoni. Tepadagi hisoblagichda 2 va 16 likni sinab ko'ring.</p></div>
+    <div class="card"><b>Vaznlarni yodlang, formulani emas.</b><p>Ikkilikda: 1, 2, 4, 8, 16, 32, 64, 128. Har bir son shu “tangalar” yig'indisi: 13 = 8 + 4 + 1 = 1101.</p></div>
+    <div class="card"><b>Soat bilan bog'lang.</b><p>Agar 75 daqiqani “1:15” ga aylantira olsangiz, siz allaqachon 60 lik sistemaga o'girishni bilasiz.</p></div>
+  </div>
+</div></section>
+
+<style>
+.why{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.why .card b.k{display:block;font:800 30px Unbounded,sans-serif;color:var(--blue2)}
+</style>
+<section class="band" id="dunyo"><div class="wrap">
+  <h2>Nega butun dunyoda bir xil?</h2>
+  <p>Tillar, alifbolar, valyutalar har xil. Lekin <b>0–9 raqamlari</b> va <b>kompyuterdagi 0 va 1</b> hamma joyda bir xil. Buning to'rtta sababi bor:</p>
+  <div class="why">
+    <div class="card"><b class="k">Fizika</b><p>Elektronlar Toshkentda ham, Tokioda ham bir xil harakat qiladi. Tranzistor hamma joyda 2 holatda eng yaxshi ishlaydi.</p></div>
+    <div class="card"><b class="k">Standart</b><p>IEEE 754 (kasr sonlar), Unicode (harflar va emoji), IP (internet manzillari) xalqaro kelishuvlar. Ularning hammasi ikkilik asosida yozilgan.</p></div>
+    <div class="card"><b class="k">Aloqa</b><p>Telefoningiz AQShdagi serverga xabar yuborganda, ikkalasi bir xil “tilda” gaplashishi shart. Bitta mamlakat boshqa sistemani tanlasa, butun internetdan uzilib qoladi.</p></div>
+    <div class="card"><b class="k">Tarix</b><p>Hind raqamlari Al-Xorazmiy kitoblari orqali Yevropaga o'tgan, u yerdan butun dunyoga tarqalgan. Hatto “algoritm” so'zi ham uning nomidan.</p></div>
+  </div>
+  <p class="mut" style="margin-top:14px">Qiziq fakt: kunlik hayotda hali ham “qadimiy qoldiqlar” yashaydi. Fransuzlar 80 ni “quatre-vingts”, ya'ni “to'rtta yigirma” deydi (20 lik sistema izi). Vaqt va burchaklar esa 60 lik.</p>
+</div></section>
+
+<style>
+.mix{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:18px;align-items:center}
+@media(max-width:760px){.mix{grid-template-columns:minmax(0,1fr)}}
+.sw{aspect-ratio:16/10;border-radius:20px;display:grid;place-items:center;font:800 clamp(24px,4vw,40px) "JetBrains Mono",monospace;border:2px solid var(--line)}
+.ch{display:grid;grid-template-columns:2em minmax(0,1fr) 8.5em;gap:10px;align-items:center;margin:8px 0;font-family:"JetBrains Mono",monospace;font-size:14px}
+.ch span:last-child{text-align:right}
+.uses{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px;margin-top:20px}
+.uses .card .mono{font-size:18px;font-weight:700;color:var(--blue2);overflow-wrap:anywhere}
+</style>
+<section class="band" id="hayot" style="background:var(--card)"><div class="wrap">
+  <h2>Hayotda qayerda ishlatamiz?</h2>
+  <div class="card mix" style="background:var(--bg)">
+    <div class="sw" id="sw">#2B50FF</div>
+    <div>
+      <h3>Rang = uchta 16 lik son</h3>
+      <p class="mut">Ekrandagi har bir piksel qizil, yashil va ko'k nurdan iborat. Har biri 0–255 (1 bayt = 8 bit = 2 ta 16 lik raqam). Dizaynerlar, siz ishlatadigan #FF0000 kodlari aynan shu.</p>
+      <div id="chs"></div>
+    </div>
+  </div>
+  <div class="uses" id="uses"></div>
+</div></section>
+
+<style>
+.qz{display:grid;gap:14px;margin-top:16px}
+.qz .card{background:var(--bg);border:2px solid var(--line)}
+.qz .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.qz .btn.good{background:var(--ok);border-color:var(--ok);color:#fff}.qz .btn.bad{background:var(--cor);border-color:var(--cor);color:#fff}
+.score{font:800 clamp(28px,4vw,40px) Unbounded,sans-serif;color:var(--blue2)}
+</style>
+<section class="band" id="test"><div class="wrap">
+  <h2>Mini-test: tushundingizmi yoki shunchaki o'qidingizmi?</h2>
+  <div class="score" id="qScore">0 / 6</div>
+  <div class="qz" id="qz"></div>
+  <p style="margin-top:20px">Mashq qilish uchun: <a href="21-qoshimcha-dars. Sanoq sistemalari mashqi.html#sinov" style="color:var(--blue2);font-weight:700">bosqichma-bosqich konvertor va 10 savollik sinov</a>.</p>
+</div></section>
+
+<footer class="band mut" style="font-size:14px;border-top:1px solid var(--line)"><div class="wrap">Sanoq sistemalari: interaktiv o'quv materiali. Barcha hisoblar brauzeringizda bajariladi.</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const DG="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+function digs(n,b){const a=[];if(n===0)return [0];while(n>0){a.unshift(n%b);n=Math.floor(n/b)}return a}
+const show=(d,b)=>b<=36?DG[d]:String(d).padStart(2,"0");
+function str(n,b){const a=digs(n,b);return b<=36?a.map(d=>DG[d]).join(""):a.map(d=>String(d).padStart(2,"0")).join(":")}
+
+/* ---- Odometr ---- */
+const BASES=[2,3,8,10,12,16,20,60];
+const NAMES={2:"Ikkilik",3:"Uchlik",8:"Sakkizlik",10:"O'nlik",12:"O'n ikkilik",16:"O'n oltilik",20:"Yigirmalik",60:"Oltmishlik"};
+let base=2,n=0,timer=null,prev=[];
+$("baseChips").innerHTML=BASES.map(b=>`<button class="btn${b===base?" on":""}" data-b="${b}">${b}</button>`).join("");
+$("baseChips").addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;base=+t.dataset.b;prev=[];$("baseChips").querySelectorAll("button").forEach(x=>x.classList.toggle("on",+x.dataset.b===base));drawOdo("")});
+function width(){return base===2?8:base===3?6:4}
+function drawOdo(msg){
+  const W=width(),a=digs(n,base);while(a.length<W)a.unshift(0);
+  $("odo").innerHTML=a.map((d,i)=>`<span class="${prev.length===a.length&&prev[i]!==d?"roll ":""}${d===base-1?"max":""}">${show(d,base)}</span>`).join("");
+  $("wts").innerHTML=a.map((d,i)=>{const p=a.length-1-i,v=base**p;return `<i>${v>99999?base+"^"+p:v}</i>`}).join("");
+  prev=a;$("nDec").textContent=`o'nlikda: ${n}`;
+  $("odoMsg").textContent=msg;
+  $("same").innerHTML=BASES.filter(b=>b!==base).map(b=>`<div>${NAMES[b]}<b>${str(n,b)}</b></div>`).join("");
+}
+function step(k){
+  const old=digs(n,base);n+=k;if(n>=base**width())n=0;const nw=digs(n,base);
+  let carries=0;for(let i=1;i<=old.length;i++){const o=old[old.length-i];const q=nw[nw.length-i]??0;if(q<o)carries++}
+  const top=DG[base-1]??String(base-1);
+  drawOdo(carries&&k===1?`Raqamlar tugadi! Eng katta raqam “${base<=36?top:base-1}” edi, endi chapga 1 o'tdi${carries>1?` (${carries} marta zanjir bo'lib)`:""}.`:"");
+}
+$("plus").onclick=()=>step(1);$("plus10").onclick=()=>step(10);
+$("zero").onclick=()=>{n=0;prev=[];drawOdo("")};
+$("auto").onclick=()=>{if(timer){clearInterval(timer);timer=null;$("auto").textContent="▶ Avto";$("auto").classList.remove("on")}else{timer=setInterval(()=>step(1),base<=3?450:250);$("auto").textContent="❚❚ To'xtatish";$("auto").classList.add("on")}};
+drawOdo("“+1” ni bosing. Ikkilikda ikkinchi bosishdayoq raqamlar tugaydi!");
+
+/* ---- Tarix ---- */
+const TL=[
+ ["~20 000 yil oldin","Cho'plar (1 lik)","Ishango suyagidagi chiziqlar: har narsa uchun bitta chiziq. Eng sodda, lekin 1000 ni yozish uchun 1000 ta chiziq kerak.",0],
+ ["~2000 m.a.","Bobil: 60 lik","Shumer va Bobil olimlari 60 ni tanladi, chunki u juda ko'p songa bo'linadi. Soat, daqiqa, 360° shu yerdan.",0],
+ ["~300 m.a. – 900","Mayya: 20 lik","Qo'l va oyoq barmoqlari: 20. Mayyalar nolni ham ishlatgan va juda aniq taqvim tuzgan.",0],
+ ["628","Hindiston: nol","Braxmagupta nolni to'laqonli son sifatida qoidalar bilan yozdi. Nolsiz pozitsion sistema ishlamaydi.",0],
+ ["~825","Al-Xorazmiy","Xorazmlik olim hind raqamlari va hisoblash usullari haqida kitob yozdi. Lotincha tarjimasi “Algoritmi” degan so'zdan boshlanadi: “algoritm” so'zi shundan.",1],
+ ["1202","Fibonachchi","“Liber Abaci” kitobi orqali Yevropa Rim raqamlaridan 0–9 ga o'ta boshladi. Savdogarlar hisob-kitobi tezlashdi.",0],
+ ["1420-yillar","Ulug'bek","Samarqand rasadxonasida yulduzlar jadvallari 60 lik kasrlarda hisoblangan. Astronomiya hamon 60 lik tilida gaplashardi.",1],
+ ["1703","Leybnits: ikkilik","Faqat 0 va 1 bilan hamma sonni yozish mumkinligini ko'rsatdi. O'sha paytda bu falsafiy qiziqish edi, xolos.",0],
+ ["1854","Jorj Bul","Mantiqni algebra qildi: rost = 1, yolg'on = 0. “VA”, “YOKI”, “EMAS” amallari tug'ildi.",0],
+ ["1937","Klod Shennon","Rele (o'chirgich) zanjirlari Bul mantig'ini bajarishini isbotladi. Ikkilik va elektr birlashdi: kompyuterlar shu yerdan boshlanadi.",0],
+ ["1945 / 1958","ENIAC va Setun","ENIAC o'nlik edi, Moskvadagi “Setun” esa uchlik. Ikkalasi ishladi, lekin sanoat arzonroq ikkilikni tanladi.",0],
+ ["Bugun","Hamma joyda 0 va 1","Telefon, TikTok videolari, bank kartasi. Odamlar uchun esa 10 lik va 16 lik ko'prik vazifasini bajaradi.",0]];
+$("tl").innerHTML=TL.map(t=>`<div class="card${t[3]?" uz":""}"><div class="yr">${t[0]}</div><h3>${t[1]}</h3><p>${t[2]}</p>${t[3]?'<span class="tag">Bizning yurt</span>':""}</div>`).join("");
+const tlGo=d=>$("tl").scrollBy({left:d*($("tl").firstElementChild.offsetWidth+12),behavior:"smooth"});
+$("tlPrev").onclick=()=>tlGo(-1);$("tlNext").onclick=()=>tlGo(1);
+$("tl").addEventListener("keydown",e=>{if(e.key==="ArrowRight"){tlGo(1);e.preventDefault()}if(e.key==="ArrowLeft"){tlGo(-1);e.preventDefault()}});
+
+/* ---- Oila ---- */
+const FAM=[
+ {b:"1",n:"Birlik (cho'plar)",d:"|",who:"Ibtidoiy odamlar, suyakdagi chiziqlar",use:"Ovoz sanash, o'yinda hisob yozish (||||), qamoqxona kinolaridagi kunlar",why:"Hech narsa o'rganish shart emas: bitta narsa = bitta chiziq",pro:["Bola ham tushunadi","Qo'shish = chiziq qo'shish"],con:["Son = chiziqlar soni, 1000 ni yozib bo'lmaydi","Pozitsiya yo'q"]},
+ {b:"2",n:"Ikkilik",d:"0 1",who:"Leybnits, Bul, Shennon",use:"Barcha kompyuter, telefon, QR-kod, internet, xotira",why:"Elektronikada 2 holat (bor/yo'q) eng ishonchli va arzon",pro:["Shovqinga chidamli","Mantiq bilan mos","Eng oddiy sxemalar"],con:["Sonlar juda uzun","Odam uchun o'qish qiyin"]},
+ {b:"3",n:"Uchlik",d:"0 1 2 (yoki −1 0 1)",who:"“Setun” kompyuteri, 1958",use:"Ilmiy tajribalar, kvant hisoblash (qutrit), tarozi masalalari",why:"Nazariy jihatdan eng tejamkor asos (e ≈ 2.718 ga eng yaqin butun son)",pro:["Xonalar soni bilan belgilar soni eng tejamli nisbatda","Muvozanatli variantda manfiy son ishorasiz"],con:["3 ta barqaror holatli sxema qiyin","Sanoat standarti emas"]},
+ {b:"8",n:"Sakkizlik",d:"0–7",who:"1960-yillar kompyuterlari (12, 36 bitli)",use:"Linux fayl huquqlari: chmod 755",why:"1 raqam = 3 bit, ikkilikni qisqa yozish",pro:["Ikkilikka oson o'giriladi","Faqat tanish raqamlar"],con:["8 bitli bayt 3 ga bo'linmaydi","16 lik uni siqib chiqardi"]},
+ {b:"10",n:"O'nlik",d:"0–9",who:"Hindiston, Al-Xorazmiy, butun insoniyat",use:"Pul, o'lchovlar (metr, kg), kundalik hayot",why:"Qo'limizda 10 ta barmoq bor, boshqa sababi yo'q",pro:["Hamma biladi","Metrik sistema bilan mos"],con:["Faqat 2 va 5 ga yaxshi bo'linadi (1/3 = 0.333…)","Kompyuter uchun noqulay (0.1 muammosi)"]},
+ {b:"12",n:"O'n ikkilik",d:"0–9 A B",who:"Qadimgi Sharq, bo'g'im bilan sanash",use:"12 oy, 12 soat, dyujina tuxum, 1 fut = 12 dyuym",why:"12 ni 2, 3, 4 va 6 ga qoldiqsiz bo'lish mumkin",pro:["Bo'lish uchun juda qulay","1/3 = 0.4 (aniq)"],con:["2 ta qo'shimcha raqam kerak","Hech kim o'tmaydi: o'nlik juda chuqur o'rnashgan"]},
+ {b:"16",n:"O'n oltilik",d:"0–9 A–F",who:"IBM, 1960-yillar va undan keyin",use:"Ranglar (#FF8800), xotira manzili, MAC, emoji kodi U+1F525",why:"1 raqam = 4 bit, 1 bayt = aynan 2 ta raqam",pro:["Ikkilikning 4 barobar qisqa ko'rinishi","Baytga ideal mos"],con:["Harflar chalg'itadi","Kundalik hisob uchun emas"]},
+ {b:"20",n:"Yigirmalik",d:"20 belgi",who:"Mayya, atseklar, keltlar",use:"Fransuzcha 80 = “quatre-vingts” (4×20), gruzin va bask tillarida sonlar",why:"Qo'l va oyoq barmoqlari birgalikda 20",pro:["Katta sonlar qisqaroq","Taqvim uchun qulay"],con:["20 ta belgi","Bugun deyarli faqat tilda qolgan"]},
+ {b:"60",n:"Oltmishlik",d:"60 belgi (2 ta mixxat belgisidan)",who:"Shumer, Bobil, Ulug'bek astronomlari",use:"Soat, daqiqa, soniya, burchak 360°, GPS koordinatalari",why:"60 ni 12 ta songa qoldiqsiz bo'lish mumkin: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60",pro:["Bo'lish uchun eng qulaylaridan biri","Vaqtni qismlarga bo'lish oson"],con:["60 ta belgi yodlash","Arifmetika jadvallari ulkan"]},
+ {b:"64",n:"Oltmish to'rtlik (Base64)",d:"A–Z a–z 0–9 + /",who:"Elektron pochta standartlari",use:"Rasm va faylni matn ichida yuborish, tokenlar, Minecraft stack = 64",why:"1 belgi = 6 bit, har qanday faylni “xavfsiz” harflarga aylantiradi",pro:["Faylni matn sifatida uzatish","Qisqa"],con:["Hisoblash uchun emas","Hajmni ~33% oshiradi"]},
+ {b:"Rim",n:"Rim raqamlari",d:"I V X L C D M",who:"Qadimgi Rim",use:"Asrlar (XXI asr), kitob boblari, soat siferblati, filmlardagi yil",why:"Sanash cho'plaridan kelib chiqqan qulay belgilar",pro:["Chiroyli, rasmiy ko'rinish"],con:["Nol yo'q, pozitsiya yo'q","Ko'paytirish amalda imkonsiz"]}];
+$("fam").innerHTML=FAM.map((f,i)=>`<article class="card" data-i="${i}"><div class="hd"><b>${f.b}</b><h3 style="margin:0">${f.n}</h3></div><div class="dg">Raqamlar: ${f.d}</div>
+ <p><b>Kim tanlagan:</b> ${f.who}</p><p><b>Hayotda:</b> ${f.use}</p><p><b>Nega aynan u:</b> ${f.why}</p>
+ <ul>${f.pro.map(p=>`<li><span class="pro">+</span> ${p}</li>`).join("")}${f.con.map(p=>`<li><span class="con">−</span> ${p}</li>`).join("")}</ul></article>`).join("");
+
+const LB=[2,3,8,10,12,16,20,60,64];
+function bars(){
+  let v=Math.floor(+$("lenN").value);if(!(v>=1))v=1;if(v>999999999)v=999999999;
+  const L=LB.map(b=>[b,digs(v,b).length,str(v,b===64?64:b)]),mx=Math.max(...L.map(x=>x[1]));
+  $("bars").innerHTML=`<div class="bar"><span>1 lik (cho'p)</span><div class="t"><i style="width:100%;background:var(--cor)">${v} ta chiziq</i></div><span>${v>99999?"!!!":v}</span></div>`+
+   L.map(([b,l,s])=>`<div class="bar"><span>${b} lik</span><div class="t"><i style="width:${Math.max(8,l/mx*100)}%">${b<=36?s:""}</i></div><span>${l}</span></div>`).join("");
+}
+$("lenN").addEventListener("input",bars);bars();
+const divs=b=>{const a=[];for(let i=2;i<b;i++)if(b%i===0)a.push(i);return a.join(", ")||"–"};
+const CMP=[[2,"★☆☆","★★★","Kompyuter ichi"],[3,"★☆☆","★★☆","Ilmiy tajribalar"],[8,"★★☆","★★☆","Linux huquqlari"],[10,"★★★","★☆☆","Kundalik hayot"],[12,"★★★","★☆☆","Oy, soat, dyujina"],[16,"★★☆","★★★","Rang, xotira, kodlar"],[20,"★★☆","★☆☆","Tillarda qoldiq"],[60,"★☆☆","★☆☆","Vaqt, burchak"]];
+$("cmp").innerHTML=CMP.map(([b,h,m,w])=>`<tr><td><b>${b}</b></td><td class="n">${b}</td><td>${divs(b)}</td><td>${h}</td><td>${m}</td><td>${w}</td></tr>`).join("");
+
+/* ---- Pitsa ---- */
+const PB=[[10,"10 lik"],[12,"12 lik"],[60,"60 lik"],[2,"2 lik"]];
+function frac(d,b){let r=1,s="",seen=new Map(),i=0;while(r&&i<10){if(seen.has(r))break;seen.set(r,i);r*=b;s+=b<=36?DG[Math.floor(r/d)]:String(Math.floor(r/d)).padStart(2,"0")+(b>36?" ":"");r%=d;i++}return {s:"0."+s.trim(),ok:r===0}}
+function pizza(){
+  const d=+$("pz").value;$("pzN").textContent=d;
+  const R=PB.map(([b,nm])=>[b,nm,frac(d,b)]);
+  $("pzOut").innerHTML=R.map(([b,nm,f])=>`<div><span>${nm}</span><b>${f.s}${f.ok?"":"…"}</b><span class="${f.ok?"y":"x"}">${f.ok?"✓":"✗"}</span></div>`).join("");
+  const good=R.filter(x=>x[2].ok).map(x=>x[1]);
+  $("pzMsg").textContent=good.length?`1/${d} aniq yoziladi: ${good.join(", ")}.${d===3||d===6||d===12?" Mana nega savdogarlar va astronomlar 12 va 60 ni yaxshi ko'rgan!":""}`:`1/${d} hech qaysi sistemada aniq tugamaydi: ${d} ning tub bo'luvchisi bu asoslarda yo'q.`;
+}
+$("pz").addEventListener("input",pizza);pizza();
+
+/* ---- Barmoqlar ---- */
+const fb=new Array(10).fill(0),H=[70,92,100,94,76];
+function fingers(){
+  // chap qo'l: 512..32 (chapdan), o'ng qo'l: 16..1
+  const order=[9,8,7,6,5,4,3,2,1,0];
+  $("fing").innerHTML=[order.slice(0,5),order.slice(5)].map((hd,hi)=>`<div class="hand" aria-label="${hi?"O'ng":"Chap"} qo'l">${hd.map((k,j)=>`<button class="tap${fb[k]?" on":""}" data-k="${k}" style="height:${H[hi?j:4-j]+20}px" aria-pressed="${!!fb[k]}"><span>${2**k}</span></button>`).join("")}</div>`).join("");
+  let v=0;const t=[];for(let k=9;k>=0;k--)if(fb[k]){v+=2**k;t.push(2**k)}
+  $("fRes").textContent=v;$("fSum").textContent=t.length?t.join(" + "):"Barmoq bosing: har biri 0 yoki 1";
+}
+$("fing").addEventListener("click",e=>{const b=e.target.closest(".tap");if(!b)return;const k=+b.dataset.k;fb[k]^=1;fingers();$("fing").querySelector(`[data-k="${k}"]`).focus()});
+fingers();
+let jSel=0,lSel=0;
+function joints(){
+  $("jts").innerHTML=Array.from({length:12},(z,i)=>`<button class="tap${i<jSel?" on":""}" data-j="${i+1}" aria-label="${i+1}-bo'g'im">${i+1}</button>`).join("");
+  $("lft").innerHTML=Array.from({length:5},(z,i)=>`<button class="tap${i<lSel?" on":""}" data-l="${i+1}" aria-label="${i+1} ta o'n ikkilik">${(i+1)*12}</button>`).join("");
+  $("jRes").textContent=`${lSel} × 12 + ${jSel} = ${lSel*12+jSel}`;
+}
+$("jts").addEventListener("click",e=>{const b=e.target.closest(".tap");if(!b)return;const j=+b.dataset.j;jSel=jSel===j?j-1:j;joints()});
+$("lft").addEventListener("click",e=>{const b=e.target.closest(".tap");if(!b)return;const l=+b.dataset.l;lSel=lSel===l?l-1:l;joints()});
+joints();
+document.querySelectorAll("[data-m]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-m]").forEach(x=>x.classList.toggle("on",x===b));$("m2").hidden=b.dataset.m!=="2";$("m60").hidden=b.dataset.m!=="60"}));
+
+/* ---- 0.1 ---- */
+$("fp").textContent=String(0.1+0.2);
+
+/* ---- Rim ---- */
+const RM=[[1000,"M"],[900,"CM"],[500,"D"],[400,"CD"],[100,"C"],[90,"XC"],[50,"L"],[40,"XL"],[10,"X"],[9,"IX"],[5,"V"],[4,"IV"],[1,"I"]];
+function rom(){
+  let v=Math.floor(+$("rom").value);if(!(v>=1&&v<=3999)){$("romOut").textContent="1 dan 3999 gacha kiriting";$("romMsg").textContent="";return}
+  let s="",x=v;for(const[a,r]of RM)while(x>=a){s+=r;x-=a}
+  $("romOut").textContent=s;
+  $("romMsg").innerHTML=`Rimcha: <b>${s.length}</b> ta belgi. O'nlikda: <b>${String(v).length}</b> ta. ${s.length>String(v).length*2?"Ikki barobardan ham uzun!":""}`;
+}
+$("rom").addEventListener("input",rom);rom();
+
+/* ---- Shovqin ---- */
+let seed=7;const rand=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+const gauss=()=>{let u=rand()||1e-9,v=rand();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+function sim(L,sg,N){let e=0;const pts=[];for(let i=0;i<N;i++){const k=Math.floor(rand()*L),lv=k/(L-1),r=lv+gauss()*sg;const dk=Math.max(0,Math.min(L-1,Math.round(r*(L-1))));if(dk!==k)e++;if(i<48)pts.push([r,dk===k])}return {e:e/N,pts}}
+function plot(id,L,res){
+  const s=$(id).querySelector("svg"),W=s.clientWidth,Hh=s.clientHeight,pad=14;
+  const y=v=>Hh-pad-v*(Hh-2*pad);let h="";
+  for(let k=0;k<L;k++)h+=`<line x1="0" x2="${W}" y1="${y(k/(L-1))}" y2="${y(k/(L-1))}" stroke="currentColor" opacity=".18"/>`;
+  res.pts.forEach(([r,ok],i)=>{h+=`<circle cx="${pad+i*(W-2*pad)/47}" cy="${Math.max(4,Math.min(Hh-4,y(r)))}" r="${W<420?3.5:5}" fill="${ok?"var(--blue2)":"var(--cor)"}"/>`});
+  s.innerHTML=h;
+}
+let r2,r10;
+function noise(){
+  const sg=+$("nz").value/100;$("nzV").textContent=$("nz").value+"%";
+  seed=7;r2=sim(2,sg,4000);seed=7;r10=sim(10,sg,4000);
+  $("e2").textContent=(r2.e*100).toFixed(1)+"%";$("e10").textContent=(r10.e*100).toFixed(1)+"%";
+  plot("f2",2,r2);plot("f10",10,r10);
+}
+$("nz").addEventListener("input",noise);
+const nro=new ResizeObserver(()=>{if(r2){plot("f2",2,r2);plot("f10",10,r10)}});nro.observe($("f2"));nro.observe($("f10"));
+noise();
+
+/* ---- Afsonalar ---- */
+const MY=[
+ ["“10” har doim o'n degani","Yo'q! “10” har qaysi sistemada asosning o'zi: ikkilikda 2, sakkizlikda 8, o'n oltilikda 16. Hazil: “Dunyoda 10 xil odam bor: ikkilikni tushunadiganlar va tushunmaydiganlar.”"],
+ ["Ikkilik o'nlikdan qiyin","Aslida eng oson: atigi 2 ta raqam va qo'shish jadvali 4 qatordan iborat (0+0, 0+1, 1+0, 1+1=10). Qiyin tuyuladi, chunki son uzun."],
+ ["16 likdagi A–F bu harf, matn","Bu shunchaki raqamlar: A = 10, B = 11, … F = 15. Belgilar yetmagani uchun lotin harflari qarzga olingan, xolos."],
+ ["O'girishning formulasini yodlash kerak","Formula emas, g'oyani tushunish kerak: har bir xona vazniga ega (1, q, q², …). Shuni bilsangiz, formula o'zi kelib chiqadi."],
+ ["Kompyuter sonlarni “ko'radi”","Kompyuter faqat kuchlanishni “ko'radi”: bor yoki yo'q. Son, harf, rang, video: hammasi biz kelishib olgan 0 va 1 ketma-ketligi."],
+ ["O'nlik eng to'g'ri sistema","U shunchaki barmoqlarimizga mos. Bo'lish uchun 12 qulayroq, vaqt uchun 60, mashina uchun 2. “Eng yaxshi” sistema yo'q, vazifaga mosi bor."]];
+$("myths").innerHTML=MY.map(m=>`<button class="flip" aria-expanded="false"><small class="q">AFSONA</small><b class="q">${m[0]}</b><small class="a">HAQIQAT</small><span class="a">${m[1]}</span></button>`).join("");
+$("myths").addEventListener("click",e=>{const b=e.target.closest(".flip");if(!b)return;b.classList.toggle("open");b.setAttribute("aria-expanded",b.classList.contains("open"))});
+
+/* ---- Rang ---- */
+const C=[["R",43,"#ff4d4d"],["G",80,"#3ccf6e"],["B",255,"#4d7bff"]];
+$("chs").innerHTML=C.map(([k,v,c],i)=>`<label class="ch"><span style="color:${c};font-weight:700">${k}</span><input type="range" min="0" max="255" value="${v}" data-i="${i}" aria-label="${k}"><span id="cv${i}"></span></label>`).join("");
+function color(){
+  const v=C.map((z,i)=>+$("chs").querySelector(`[data-i="${i}"]`).value);
+  const hex="#"+v.map(x=>x.toString(16).padStart(2,"0").toUpperCase()).join("");
+  v.forEach((x,i)=>$("cv"+i).textContent=`${x} = ${x.toString(16).padStart(2,"0").toUpperCase()} = ${x.toString(2).padStart(8,"0")}`);
+  const sw=$("sw");sw.style.background=hex;sw.textContent=hex;sw.style.color=(v[0]*.3+v[1]*.59+v[2]*.11)>140?"#111318":"#fff";
+}
+$("chs").addEventListener("input",color);color();
+
+const US=[
+ ["1 KB = 1024 bayt","1024 = 2¹⁰","Xotira ikkilikda o'sadi: 1, 2, 4, … 1024. Shuning uchun 64 GB telefon “kam” ko'rinadi: ishlab chiqaruvchi 1000 lab, tizim 1024 lab sanaydi."],
+ ["Pac-Man 256-darajasi","255 → 0","Daraja hisoblagichi 8 bitli edi: 255 dan keyin joy qolmadi va ekranning yarmi buzilib ketdi. Odometrdagi “raqamlar tugadi” lahzasi, faqat xato bilan."],
+ ["Emoji kodi","U+1F525","Har bir harf va emoji Unicode'da 16 lik raqamga ega. Telefoningiz shu kodni oladi va rasmga aylantiradi."],
+ ["IP manzil","192.168.1.1","Har bir qism 0–255, ya'ni 8 bit. Jami 32 bit: taxminan 4,3 mlrd manzil. Yetmay qolgani uchun IPv6 (128 bit) chiqdi."],
+ ["Linux huquqlari","chmod 755","Har bir raqam 3 bit: o'qish (4), yozish (2), bajarish (1). 7 = 4+2+1, 5 = 4+1."],
+ ["Vaqt va xarita","41°18′ N","Toshkent koordinatasi graduslar, daqiqalar va soniyalarda: Bobilning 60 lik sistemasi bugun GPS'ingizda yashaydi."],
+ ["Rasm matn ichida","data:image/png;base64,…","Base64: har 6 bit bitta harfga aylanadi. Saytlar kichik ikonkalarni shu tarzda kod ichiga joylaydi."],
+ ["Rim raqamlari","XXI asr","Asrlar, kitob boblari, soat siferblati. Chiroyli, lekin hisoblash uchun emas."]];
+$("uses").innerHTML=US.map(u=>`<div class="card" style="background:var(--bg)"><h3>${u[0]}</h3><div class="mono">${u[1]}</div><p>${u[2]}</p></div>`).join("");
+
+/* ---- Mini-test ---- */
+const QZ=[
+ ["Ikkilikdagi “10” o'nlikda nechaga teng?",["10","2","1","Bunday son yo'q"],1,"“10” bu doim asosning o'zi. Ikkilikda asos 2."],
+ ["Nega soatda 60 daqiqa bor?",["Tasodifan shunday","60 ko'p songa qoldiqsiz bo'linadi","60 = 2⁶","Napoleon buyurgan"],1,"60 ni 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30 ga bo'lish mumkin. Bobil olimlari shuning uchun tanlagan."],
+ ["Kompyuter nega ikkilikni tanlagan?",["Ikkilik eng qadimgi","Ikki holatni shovqinda ham ajratish oson","Leybnits shunday buyurgan","O'nlik patentlangan"],1,"Kuchlanishning faqat 2 darajasini ajratish shovqinga eng chidamli va eng arzon."],
+ ["#FF0000 qaysi rang?",["Qizil","Yashil","Ko'k","Qora"],0,"FF = 255 qizil, 00 yashil, 00 ko'k. Toza qizil."],
+ ["“Algoritm” so'zi kimning nomidan kelib chiqqan?",["Leybnits","Fibonachchi","Al-Xorazmiy","Ulug'bek"],2,"Al-Xorazmiy kitobining lotincha tarjimasi “Algoritmi” so'zi bilan boshlanadi."],
+ ["Qaysi sistemada 1/3 aniq yoziladi?",["10 lik","2 lik","12 lik","16 lik"],2,"12 ni 3 ga bo'lish mumkin, shuning uchun 1/3 = 0.4 (12 likda)."]];
+let sc=0,dn=0;
+$("qz").innerHTML=QZ.map((q,i)=>`<div class="card" data-q="${i}"><b>${i+1}. ${q[0]}</b><div class="opts">${q[1].map((o,j)=>`<button class="btn" data-j="${j}">${o}</button>`).join("")}</div><p class="ex" aria-live="polite"></p></div>`).join("");
+$("qz").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-j]");if(!b)return;const c=b.closest("[data-q]");if(c.dataset.done)return;
+  const q=QZ[+c.dataset.q],j=+b.dataset.j;c.dataset.done=1;dn++;
+  c.querySelectorAll("button").forEach((x,k)=>{if(k===q[2])x.classList.add("good");x.disabled=true});
+  if(j===q[2])sc++;else b.classList.add("bad");
+  c.querySelector(".ex").innerHTML=(j===q[2]?"<b>Zo'r!</b> ":"<b>Deyarli.</b> ")+q[3];
+  $("qScore").textContent=`${sc} / 6`+(dn===6?(sc>=5?" · Siz endi buni his qilasiz!":sc>=3?" · Yaxshi, laboratoriyaga qayting":" · Tepadagi odometrdan qayta boshlang"):"");
+});
+}
+</script>
+<nav class="qd-nav" aria-label="Darslar" style="display:flex;flex-wrap:wrap;gap:12px;max-width:1100px;margin:24px auto 90px;padding:0 16px"><a href="21-dars. Word interfeysi va File.html" style="flex:1;min-width:220px;padding:14px 18px;border:1px solid rgba(127,127,127,.4);border-radius:14px;text-decoration:none;color:inherit;font:600 15px/1.4 system-ui,sans-serif"><small style="display:block;opacity:.7">Oldingi</small>21-dars. Word interfeysi va File</a><a href="21-qoshimcha-dars. Sanoq sistemalari mashqi.html" style="flex:1;min-width:220px;padding:14px 18px;border:1px solid rgba(127,127,127,.4);border-radius:14px;text-decoration:none;color:inherit;font:600 15px/1.4 system-ui,sans-serif;text-align:right"><small style="display:block;opacity:.7">Keyingi</small>Sanoq sistemalari: mashq va sinov</a></nav>
+<script src="../sayt.js"></script>
+</body>
+</html>

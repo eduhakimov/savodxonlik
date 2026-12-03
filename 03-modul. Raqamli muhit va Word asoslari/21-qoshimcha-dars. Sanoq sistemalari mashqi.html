@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Hakimov Bahtiyorjon Muzaffar o'g'li">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sanoq sistemalari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: aniq, o'quv laboratoriyasi; IDEA: elektron hisoblagich paneli (bit kalitlari va displeylar)
+   PICTURE: bosiladigan bit taxtasi, to'rtta displey jonli o'zgaradi; COLOUR: oq, siyoh, chuqur moviy-yashil, sariq urg'u
+   TYPE: Inter + JetBrains Mono raqamlar uchun; LAYOUT: tepada taxta, keyin bo'limlar ketma-ket, telefonda bir ustun */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1416);--ink:light-dark(#14161a,#e6eef0);--mut:light-dark(#56616b,#94a6ab);--line:light-dark(#dde3e5,#22343a);--card:light-dark(#f3f6f6,#132024);--acc:light-dark(#0b5d63,#4cc3ca);--accb:light-dark(#e3f1f1,#123a3d);--hi:#ffd84a;--bad:light-dark(#b3261e,#ff8a80);--ok:light-dark(#1b6e3a,#7fd69b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2{line-height:1.08;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.4vw,34px)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}p{max-width:68ch}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.bit:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+input,select{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.card{background:var(--card);border-radius:16px;padding:clamp(16px,2.4vw,28px)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.row label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.err{color:var(--bad);font-weight:600}.ok{color:var(--ok);font-weight:600}
+nav.scroll{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--card);font-size:15px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+html{scroll-padding-top:72px}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}th{font-size:14px;color:var(--mut);font-weight:600}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--accb)}
+.board{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;margin:18px 0 8px}
+.bit{display:grid;place-items:center;aspect-ratio:3/4;border-radius:10px;border:2px solid var(--acc);background:var(--bg);cursor:pointer;font:700 clamp(18px,3vw,30px) "JetBrains Mono",monospace;transition:background .15s,transform .15s;padding:0}
+.bit.on{background:var(--acc);color:var(--bg);transform:translateY(-2px)}
+.bit.g{border-style:dashed}
+.w{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:6px;font:12px "JetBrains Mono",monospace;color:var(--mut);text-align:center}
+.disp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.disp div{background:var(--bg);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.disp b{display:block;font:700 clamp(18px,2.8vw,28px) "JetBrains Mono",monospace;overflow-wrap:anywhere}
+.disp span{font-size:13px;color:var(--mut)}
+.sum{margin-top:12px;font:15px "JetBrains Mono",monospace;overflow-wrap:anywhere}
+@media(max-width:700px){.disp{grid-template-columns:repeat(2,minmax(0,1fr))}.board.n16 .bit{font-size:15px;border-width:1px}.w.n16{font-size:9px}}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Sanoq sistemalari: o'girish, solishtirish va sinov</h1>
+  <p class="mut">Bitlarni bosing: har bir “1” o'z vaznini (2 ning darajasini) qo'shadi. To'rtta displey bir xil sonni to'rt xil sistemada ko'rsatadi.</p>
+  <div class="row">
+    <button class="btn" id="bits8">8 bit</button><button class="btn" id="bits16">16 bit</button>
+    <button class="btn" id="bclr">Tozalash</button><button class="btn" id="brnd">Tasodifiy</button>
+    <button class="btn" id="binv">Inversiya</button><button class="btn pri" id="bsend">Konvertorga yuborish</button>
+  </div>
+  <div class="board" id="board"></div>
+  <div class="w" id="weights"></div>
+  <div class="disp">
+    <div><span>Ikkilik (2)</span><b id="dBin">0</b></div>
+    <div><span>Sakkizlik (8)</span><b id="dOct">0</b></div>
+    <div><span>O'nlik (10)</span><b id="dDec">0</b></div>
+    <div><span>O'n oltilik (16)</span><b id="dHex">0</b></div>
+  </div>
+  <div class="sum" id="bsum"></div>
+</div></header>
+
+<nav class="scroll" aria-label="Bo'limlar">
+  <a href="#nazariya">Nazariya</a><a href="#konvertor">Konvertor</a><a href="#jadval">Solishtirma jadval</a><a href="#taqqos">Sonlarni taqqoslash</a><a href="#amal">Arifmetika</a><a href="#sinov">Sinov</a>
+</nav>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:18px}
+.cols .card h3{margin:0 0 4px;font-size:18px}.cols .card .mono{font-size:15px;overflow-wrap:anywhere}
+.formula{margin-top:18px;font:16px "JetBrains Mono",monospace;background:var(--card);border-left:4px solid var(--acc);padding:14px 16px;border-radius:0 12px 12px 0;overflow-wrap:anywhere}
+@media(max-width:820px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" id="nazariya"><div class="wrap">
+  <h2>Sanoq sistemasi nima?</h2>
+  <p>Sanoq sistemasi sonlarni yozish usuli. Kundalik hayotda <b>pozitsion</b> sistemalardan foydalanamiz: raqamning qiymati uning <b>o'rniga (pozitsiyasiga)</b> bog'liq. Sistema <b>asosi</b> (q) nechta turli raqam ishlatilishini va har bir o'ngdan chapga o'tishda vazn necha marta ortishini bildiradi.</p>
+  <div class="cols">
+    <div class="card"><h3>Ikkilik, q = 2</h3><div class="mono">0 1</div><p class="mut">Kompyuter xotirasi va protsessor shu sistemada ishlaydi: tok bor (1) yoki yo'q (0).</p></div>
+    <div class="card"><h3>Sakkizlik, q = 8</h3><div class="mono">0 1 2 3 4 5 6 7</div><p class="mut">Har bir raqam 3 bitga (triada) teng. Linux fayl huquqlarida uchraydi: 755.</p></div>
+    <div class="card"><h3>O'nlik, q = 10</h3><div class="mono">0 1 2 3 4 5 6 7 8 9</div><p class="mut">Odamlar uchun odatiy sistema, barmoqlar soniga bog'liq.</p></div>
+    <div class="card"><h3>O'n oltilik, q = 16</h3><div class="mono">0–9 A B C D E F</div><p class="mut">Har bir raqam 4 bitga (tetrada) teng. Ranglar (#FF8800), xotira manzillari.</p></div>
+  </div>
+  <div class="formula">N<sub>q</sub> = a<sub>n</sub>·q<sup>n</sup> + … + a<sub>1</sub>·q<sup>1</sup> + a<sub>0</sub>·q<sup>0</sup> + a<sub>−1</sub>·q<sup>−1</sup> + …<br><span class="mut">Bu yerda “·” ko'paytirish belgisi, a raqamlar, q asos. Misol: 1011<sub>2</sub> = 1·2<sup>3</sup> + 0·2<sup>2</sup> + 1·2<sup>1</sup> + 1·2<sup>0</sup> = 8 + 0 + 2 + 1 = 11<sub>10</sub></span></div>
+  <p style="margin-top:14px"><b>O'nlikdan boshqa sistemaga:</b> butun qism asosga ketma-ket bo'linadi, qoldiqlar <b>pastdan yuqoriga</b> o'qiladi; kasr qism asosga ketma-ket ko'paytiriladi, butun qismlar <b>yuqoridan pastga</b> o'qiladi. <b>2 ↔ 8 ↔ 16:</b> bitlar o'ngdan 3 tadan (8 uchun) yoki 4 tadan (16 uchun) guruhlanadi.</p>
+</div></section>
+
+<style>
+.conv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;margin-top:14px}
+.big{font:700 clamp(26px,4.2vw,44px) "JetBrains Mono",monospace;overflow-wrap:anywhere;line-height:1.15;color:var(--acc)}
+.quick{display:flex;gap:6px;flex-wrap:wrap}.quick .btn{min-width:52px;padding:8px 10px}
+.quick .btn.sel{background:var(--acc);color:var(--bg);border-color:var(--acc)}
+.all{display:grid;gap:6px;margin-top:14px}.all div{display:flex;justify-content:space-between;gap:10px;font:15px "JetBrains Mono",monospace;border-bottom:1px solid var(--line);padding:4px 0}
+.all div b{overflow-wrap:anywhere;text-align:right}
+.steps h3{font-size:17px;margin:16px 0 6px}.steps h3:first-child{margin-top:0}
+.steps .mono{font-size:14.5px;overflow-wrap:anywhere}
+.steps table td,.steps table th{font-family:"JetBrains Mono",monospace;font-size:14.5px}
+.steps td.r{background:var(--hi);color:#14161a;font-weight:700;text-align:center}
+.grp{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0}.grp span{display:grid;text-align:center;padding:6px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line);font:14px "JetBrains Mono",monospace}
+.grp span b{font-size:18px;color:var(--acc)}
+@media(max-width:820px){.conv{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="konvertor" style="background:var(--card)"><div class="wrap">
+  <h2>Konvertor: bosqichma-bosqich o'girish</h2>
+  <p class="mut">Butun va kasr sonlar, manfiy sonlar ham qabul qilinadi. Asos 2 dan 36 gacha.</p>
+  <div class="conv">
+    <div class="card" style="background:var(--bg)">
+      <div class="row"><label style="flex:1 1 220px">Son<input id="cIn" class="mono" value="1011.101" autocomplete="off" spellcheck="false"></label></div>
+      <p style="margin:14px 0 6px">Qaysi sistemadan:</p>
+      <div class="quick" id="qFrom"></div>
+      <p style="margin:14px 0 6px">Qaysi sistemaga:</p>
+      <div class="quick" id="qTo"></div>
+      <div class="row" style="margin-top:12px"><button class="btn" id="cSwap">Sistemalarni almashtirish</button><button class="btn" id="cCopy">Natijani nusxalash</button></div>
+      <p class="err" id="cErr" role="alert"></p>
+      <div class="mut" style="font-size:14px">Natija</div>
+      <div class="big" id="cOut">0</div>
+      <p class="mut" id="cNote" style="font-size:14px;margin:6px 0 0"></p>
+      <div class="all" id="cAll"></div>
+    </div>
+    <div class="card steps" id="cSteps" style="background:var(--bg)"></div>
+  </div>
+</div></section>
+
+<style>
+#tbl tr.hl td{background:var(--hi);color:#14161a}#tbl tbody tr{cursor:pointer}#tbl tbody tr:hover td{background:var(--accb)}
+#tbl td{font-family:"JetBrains Mono",monospace;font-size:15px}
+.tw{max-height:480px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.tw thead th{position:sticky;top:0;background:var(--bg)}
+</style>
+<section class="band" id="jadval"><div class="wrap">
+  <h2>Solishtirma jadval: bir son, to'rt yozuv</h2>
+  <p class="mut">Ikkilik ustunda qonuniyatni kuzating: eng o'ngdagi bit har qatorda almashadi, keyingisi har 2 qatorda, keyingisi har 4 qatorda. Qatorni bossangiz, son konvertorga tushadi.</p>
+  <div class="row" style="margin-bottom:12px">
+    <label>Oraliq<select id="tMax"><option>15</option><option selected>31</option><option>63</option><option>127</option><option>255</option></select></label>
+    <label>Topish (o'nlikda)<input id="tFind" type="number" min="0" placeholder="masalan, 42"></label>
+  </div>
+  <div class="tw"><table id="tbl"><thead><tr><th>O'nlik</th><th>Ikkilik</th><th>Sakkizlik</th><th>O'n oltilik</th></tr></thead><tbody></tbody></table></div>
+</div></section>
+
+<style>
+.vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:14px;align-items:center}
+.sign{font:800 clamp(40px,7vw,72px) "JetBrains Mono",monospace;color:var(--acc);text-align:center;min-width:80px}
+@media(max-width:700px){.vs{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="taqqos" style="background:var(--card)"><div class="wrap">
+  <h2>Turli sistemadagi sonlarni taqqoslash</h2>
+  <p class="mut">Ikki son har xil asosda yozilgan bo'lsa, ularni bitta sistemaga (masalan, o'nlikka) o'tkazib solishtiramiz.</p>
+  <div class="vs">
+    <div class="card" style="background:var(--bg)"><div class="row"><label style="flex:1">A soni<input id="aV" class="mono" value="1101101"></label><label>Asos<select id="aB"></select></label></div><p class="mono" id="aD"></p></div>
+    <div class="sign" id="sgn">?</div>
+    <div class="card" style="background:var(--bg)"><div class="row"><label style="flex:1">B soni<input id="bV" class="mono" value="6D"></label><label>Asos<select id="bB"></select></label></div><p class="mono" id="bD"></p></div>
+  </div>
+  <p id="vsT" style="margin-top:12px;font-weight:600"></p>
+</div></section>
+
+<style>
+.col{font:clamp(18px,2.6vw,24px) "JetBrains Mono",monospace;display:inline-grid;gap:2px;text-align:right;padding:14px 18px;background:var(--bg);border-radius:12px;border:1px solid var(--line);max-width:100%;overflow-x:auto}
+.col .c{color:var(--acc);font-size:.7em}.col .ln{border-top:2px solid var(--ink)}
+</style>
+<section class="band" id="amal"><div class="wrap">
+  <h2>Arifmetik amallar ixtiyoriy asosda</h2>
+  <p class="mut">Qo'shishda ustunlab hisoblash ko'rsatiladi: raqamlar yig'indisi asosga yetsa, keyingi ustunga 1 o'tkaziladi (ko'chirma). Butun sonlar bilan ishlaydi.</p>
+  <div class="row">
+    <label>Asos<select id="mB"></select></label>
+    <label>Birinchi son<input id="m1" class="mono" value="10111"></label>
+    <label>Amal<select id="mOp"><option value="+">+ qo'shish</option><option value="-">− ayirish</option><option value="*">× ko'paytirish</option><option value="/">÷ bo'lish (butun)</option></select></label>
+    <label>Ikkinchi son<input id="m2" class="mono" value="1101"></label>
+  </div>
+  <p class="err" id="mErr"></p>
+  <div id="mOut"></div>
+</div></section>
+
+<style>
+.quiz{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px}
+.q{font:700 clamp(22px,3.4vw,34px) "JetBrains Mono",monospace;overflow-wrap:anywhere;margin:8px 0 14px}
+.meter{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.hist{display:grid;gap:4px;font:14px "JetBrains Mono",monospace;margin-top:12px;max-height:300px;overflow:auto}
+@media(max-width:820px){.quiz{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="sinov" style="background:var(--accb)"><div class="wrap">
+  <h2>Sinov: o'zingizni tekshiring</h2>
+  <div class="row" style="margin-bottom:14px">
+    <label>Daraja<select id="qLvl"><option value="1">Oson (0–31)</option><option value="2" selected>O'rta (0–255)</option><option value="3">Qiyin (0–4095, kasrlar)</option></select></label>
+    <label>Savol turi<select id="qType"><option value="mix">Aralash</option><option value="2-10">2 → 10</option><option value="10-2">10 → 2</option><option value="16-10">16 → 10</option><option value="10-16">10 → 16</option><option value="8-2">8 → 2</option><option value="2-16">2 → 16</option><option value="add">Ikkilikda qo'shish</option></select></label>
+    <button class="btn pri" id="qNew">Yangi sinov (10 savol)</button>
+  </div>
+  <div class="quiz">
+    <div class="card" style="background:var(--bg)">
+      <div class="mut" id="qNum">1 / 10</div>
+      <div class="q" id="qText"></div>
+      <form class="row" id="qForm"><label style="flex:1 1 200px">Javobingiz<input id="qAns" class="mono" autocomplete="off" spellcheck="false"></label><button class="btn pri">Tekshirish</button><button type="button" class="btn" id="qHint">Yordam</button></form>
+      <p id="qFb" role="status"></p>
+      <button class="btn" id="qNext" hidden>Keyingi savol</button>
+    </div>
+    <div class="card" style="background:var(--bg)">
+      <div style="display:flex;justify-content:space-between"><b>Natija</b><span class="mono" id="qScore">0 / 0</span></div>
+      <div class="meter" style="margin-top:8px"><i id="qBar" style="width:0"></i></div>
+      <p class="mut" id="qBest" style="font-size:14px"></p>
+      <div class="hist" id="qHist"></div>
+    </div>
+  </div>
+</div></section>
+
+<footer class="band mut" style="font-size:14px"><div class="wrap">Sanoq sistemalari interaktiv qo'llanmasi. Barcha hisob-kitoblar brauzerda, katta sonlar uchun ham aniq (BigInt).</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id), DIG="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const sup=n=>`<sup>${n<0?"−":""}${Math.abs(n)}</sup>`;
+const sub=n=>`<sub>${n}</sub>`;
+// son: {neg,ip,fp,P,Q} P/Q ratsional qiymat
+function parse(s,b){
+  s=String(s).trim().toUpperCase().replace(/,/g,".").replace(/\s+/g,"");
+  let neg=false;if(s[0]==="-"){neg=true;s=s.slice(1)}else if(s[0]==="+")s=s.slice(1);
+  if(!s)throw "Son kiritilmagan.";
+  const pr=s.split(".");if(pr.length>2)throw "Kasr nuqtasi faqat bitta bo'lishi mumkin.";
+  let [ip,fp=""]=pr;if(!ip&&!fp)throw "Son kiritilmagan.";
+  for(const ch of ip+fp){const v=DIG.indexOf(ch);if(v<0||v>=b)throw `“${ch}” raqami ${b} lik sistemada yo'q (ruxsat etilgan: 0–${DIG[b-1]}).`}
+  const B=BigInt(b);let I=0n,num=0n,Q=1n;
+  for(const ch of ip)I=I*B+BigInt(DIG.indexOf(ch));
+  for(const ch of fp){num=num*B+BigInt(DIG.indexOf(ch));Q*=B}
+  ip=ip.replace(/^0+(?=.)/,"")||"0";
+  return {neg,ip,fp,P:I*Q+num,Q};
+}
+function toB(P,Q,b,mx=12){
+  const B=BigInt(b);let I=P/Q,r=P%Q,s="";
+  if(I===0n)s="0";while(I>0n){s=DIG[Number(I%B)]+s;I/=B}
+  let f="",n=0;while(r>0n&&n<mx){r*=B;f+=DIG[Number(r/Q)];r%=Q;n++}
+  return {s:f?s+"."+f:s,exact:r===0n};
+}
+const fmt=(x,b,mx)=>{const r=toB(x.P,x.Q,b,mx);return (r.exact?"":"≈ ")+(x.neg&&x.P>0n?"−":"")+r.s};
+
+/* ---- Bit taxtasi ---- */
+let nb=8,bits=new Array(16).fill(0);
+function drawBoard(){
+  const bd=$("board"),w=$("weights");bd.style.setProperty("--n",nb);w.style.setProperty("--n",nb);
+  bd.className="board n"+nb;w.className="w n"+nb;
+  bd.innerHTML=Array.from({length:nb},(z,i)=>{const k=nb-1-i;return `<button class="bit${bits[k]?" on":""}${Math.floor(k/4)%2?" g":""}" data-k="${k}" aria-label="2 ning ${k}-darajasi" aria-pressed="${!!bits[k]}">${bits[k]}</button>`}).join("");
+  w.innerHTML=Array.from({length:nb},(z,i)=>`<span>${2**(nb-1-i)}</span>`).join("");
+  let v=0;for(let k=0;k<nb;k++)if(bits[k])v+=2**k;
+  const bin=Array.from({length:nb},(z,i)=>bits[nb-1-i]).join("");
+  $("dBin").textContent=bin.replace(/(.{4})(?=.)/g,"$1 ");$("dOct").textContent=v.toString(8);$("dDec").textContent=v;$("dHex").textContent=v.toString(16).toUpperCase();
+  const t=[];for(let k=nb-1;k>=0;k--)if(bits[k])t.push(2**k);
+  $("bsum").textContent=t.length?`${t.join(" + ")} = ${v}`:"Hech bir bit yoqilmagan: qiymat 0. Biror bitni bosing.";
+}
+$("board").addEventListener("click",e=>{const b=e.target.closest(".bit");if(!b)return;const k=+b.dataset.k;bits[k]^=1;drawBoard();$("board").querySelector(`[data-k="${k}"]`).focus()});
+$("bits8").onclick=()=>{nb=8;for(let k=8;k<16;k++)bits[k]=0;drawBoard()};
+$("bits16").onclick=()=>{nb=16;drawBoard()};
+$("bclr").onclick=()=>{bits.fill(0);drawBoard()};
+$("brnd").onclick=()=>{for(let k=0;k<nb;k++)bits[k]=Math.random()<.5?1:0;drawBoard()};
+$("binv").onclick=()=>{for(let k=0;k<nb;k++)bits[k]^=1;drawBoard()};
+$("bsend").onclick=()=>{$("cIn").value=Array.from({length:nb},(z,i)=>bits[nb-1-i]).join("").replace(/^0+(?=.)/,"");from=2;to=10;conv();location.hash="konvertor";$("konvertor").scrollIntoView()};
+bits[0]=1;bits[1]=1;bits[3]=1;bits[5]=1;drawBoard();
+
+/* ---- Konvertor ---- */
+const QB=[2,8,10,16],opts=Array.from({length:35},(z,i)=>i+2);
+let from=2,to=10;
+function quick(el,get,set){
+  el.innerHTML=QB.map(b=>`<button class="btn" data-b="${b}">${b}</button>`).join("")+`<select aria-label="Boshqa asos">${opts.map(b=>`<option value="${b}">${b}</option>`).join("")}</select>`;
+  el.addEventListener("click",e=>{const b=e.target.closest("button");if(b){set(+b.dataset.b);conv()}});
+  el.querySelector("select").addEventListener("change",e=>{set(+e.target.value);conv()});
+}
+quick($("qFrom"),()=>from,v=>from=v);quick($("qTo"),()=>to,v=>to=v);
+function mark(){for(const[el,v]of[[$("qFrom"),from],[$("qTo"),to]]){el.querySelectorAll("button").forEach(b=>b.classList.toggle("sel",+b.dataset.b===v));el.querySelector("select").value=v}}
+function stepsTo10(x,b){
+  const ds=[...x.ip].map((c,i)=>[c,x.ip.length-1-i]).concat([...x.fp].map((c,i)=>[c,-(i+1)]));
+  const terms=ds.map(([c,k])=>`${DIG.indexOf(c)}·${b}${sup(k)}`);
+  let apx=false;const vals=ds.map(([c,k])=>{const v=BigInt(DIG.indexOf(c));if(k>=0)return (v*BigInt(b)**BigInt(k)).toString();const t=toB(v,BigInt(b)**BigInt(-k),10,8);if(!t.exact)apx=true;return t.s});
+  const nz=vals.filter(v=>v!=="0");
+  return `<h3>1-qadam. ${b} likdan o'nlikka (yoyib yozish)</h3><p class="mut">Har bir raqam o'z o'rnining vazniga (${b} ning darajasiga) ko'paytiriladi va hammasi qo'shiladi.</p>
+  <div class="mono">${esc(x.ip+(x.fp?"."+x.fp:""))}${sub(b)} = ${terms.join(" + ")}<br>${apx?"≈":"="} ${(nz.length?nz:["0"]).join(" + ")}<br>${apx?"≈":"="} <b>${fmt(x,10,10).replace("≈ ","")}</b>${sub(10)}</div>${apx?'<p class="mut">“≈”: kasr qo\'shiluvchi o\'nlikda cheksiz davom etadi, 8–10 xonagacha ko\'rsatildi.</p>':""}`;
+}
+function stepsFrom10(x,b){
+  const B=BigInt(b);let I=x.P/x.Q,r=x.P%x.Q,rows=[],n=0;
+  if(I===0n)rows.push(["0","0","0"]);
+  while(I>0n&&n<40){rows.push([I.toString(),(I/B).toString(),DIG[Number(I%B)]]);I/=B;n++}
+  let h=`<h3>${from===10?"1":"2"}-qadam. O'nlikdan ${b} likka: butun qism</h3><p class="mut">Butun qism ${b} ga ketma-ket bo'linadi. Qoldiqlar <b>pastdan yuqoriga</b> o'qiladi.</p>
+  <div class="scroll"><table><thead><tr><th>Bo'linuvchi</th><th>÷ ${b}</th><th>Bo'linma</th><th>Qoldiq</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${b}</td><td>${r[1]}</td><td class="r">${r[2]}</td></tr>`).join("")}</tbody></table></div>
+  <p class="mono">Pastdan yuqoriga: <b>${rows.map(r=>r[2]).reverse().join("").replace(/^0+(?=.)/,"")}</b></p>`;
+  if(r>0n){
+    const fr=[];let k=0;
+    while(r>0n&&k<10){const m=r*B;fr.push([toB(r,x.Q,10,8),toB(m,x.Q,10,8).s,DIG[Number(m/x.Q)]]);r=m%x.Q;k++}
+    h+=`<h3>Kasr qism</h3><p class="mut">Kasr qism ${b} ga ketma-ket ko'paytiriladi, hosil bo'lgan butun qismlar <b>yuqoridan pastga</b> o'qiladi${r>0n?" (10 xonadan keyin to'xtatildi, natija taqribiy)":""}.</p>
+    <div class="scroll"><table><thead><tr><th>Kasr</th><th>× ${b}</th><th>Natija</th><th>Butun qism</th></tr></thead><tbody>${fr.map(f=>`<tr><td>0.${(f[0].s.split(".")[1]||"0")}${f[0].exact?"":" (taqribiy)"}</td><td>${b}</td><td>${f[1]}</td><td class="r">${f[2]}</td></tr>`).join("")}</tbody></table></div>`;
+  }
+  return h;
+}
+function grouping(x,f,t){
+  const g=f===2?(t===8?3:4):(f===8?3:4),bin=t===2;
+  let ip=x.ip,fp=x.fp,h="";
+  if(!bin){const ipp=ip.padStart(Math.ceil(ip.length/g)*g,"0"),fpp=fp.padEnd(Math.ceil(fp.length/g)*g,"0");
+    const gi=ipp.match(new RegExp(`.{${g}}`,"g"))||[],gf=fpp?fpp.match(new RegExp(`.{${g}}`,"g")):[];
+    const sp=a=>a.map(s=>`<span>${s}<b>${DIG[parseInt(s,2)]}</b></span>`).join("");
+    h=`<h3>Qisqa usul: ${g} tadan guruhlash</h3><p class="mut">${t}=2${sup(g)} bo'lgani uchun bitlar nuqtadan chapga va o'ngga ${g} tadan guruhlanadi (chetlari 0 bilan to'ldiriladi), har guruh bitta raqamga aylanadi.</p><div class="grp">${sp(gi)}${gf.length?`<span style="border:0;background:none"><b>.</b></span>`+sp(gf):""}</div>`;
+  }else{
+    const sp=s=>[...s].map(c=>`<span>${c}<b>${DIG.indexOf(c).toString(2).padStart(g,"0")}</b></span>`).join("");
+    h=`<h3>Qisqa usul: har raqamni ${g} bitga yoyish</h3><p class="mut">${f}=2${sup(g)}, shuning uchun har bir raqam aynan ${g} ta bit bilan yoziladi, so'ng chetdagi ortiqcha nollar olib tashlanadi.</p><div class="grp">${sp(ip)}${fp?`<span style="border:0;background:none"><b>.</b></span>`+sp(fp):""}</div>`;
+  }
+  return h;
+}
+function conv(){
+  mark();$("cErr").textContent="";
+  let x;try{x=parse($("cIn").value,from)}catch(e){$("cErr").textContent=e;$("cOut").textContent="–";$("cAll").innerHTML="";$("cSteps").innerHTML="";return}
+  $("cNote").textContent=/≈/.test(fmt(x,to))?"“≈” belgisi: kasr qism bu sistemada cheksiz davom etadi, natijaning dastlabki 12 xonasi ko'rsatildi, qolgani tashlab yuborildi.":"";
+  $("cOut").innerHTML=esc(fmt(x,to))+`<sub style="font-size:.45em">${to}</sub>`;
+  $("cAll").innerHTML=[[2,"Ikkilik"],[8,"Sakkizlik"],[10,"O'nlik"],[16,"O'n oltilik"]].map(([b,n])=>`<div><span>${n}</span><b>${esc(fmt(x,b))}</b></div>`).join("");
+  let h="";
+  if(x.neg)h+=`<p class="mut">Manfiy son: ishora saqlanadi, modul o'giriladi.</p>`;
+  if(from===to)h+=`<h3>Bir xil sistema</h3><p>Asoslar bir xil, son o'zgarmaydi.</p>`;
+  else{
+    if(from!==10)h+=stepsTo10(x,from);
+    if(to!==10)h+=stepsFrom10(x,to);
+    if(from!==10&&to!==10)h=`<p class="mut">Umumiy usul: avval o'nlikka, keyin ${to} likka.</p>`+h;
+    if([[2,8],[2,16],[8,2],[16,2]].some(([a,b])=>a===from&&b===to))h+=grouping(x,from,to);
+  }
+  $("cSteps").innerHTML=h;
+  try{localStorage.setItem("ss-conv",JSON.stringify([$("cIn").value,from,to]))}catch(e){}
+}
+$("cIn").addEventListener("input",conv);
+$("cSwap").onclick=()=>{try{const x=parse($("cIn").value,from);$("cIn").value=fmt(x,to).replace("≈ ","").replace("−","-")}catch(e){}[from,to]=[to,from];conv()};
+$("cCopy").onclick=async()=>{try{await navigator.clipboard.writeText($("cOut").firstChild.textContent);$("cCopy").textContent="Nusxalandi"}catch(e){$("cCopy").textContent="Nusxalab bo'lmadi"}setTimeout(()=>$("cCopy").textContent="Natijani nusxalash",1500)};
+try{const s=JSON.parse(localStorage.getItem("ss-conv"));if(s){$("cIn").value=s[0];from=s[1];to=s[2]}}catch(e){}
+conv();
+
+/* ---- Jadval ---- */
+function tbl(){
+  const m=+$("tMax").value,w=m.toString(2).length,f=+$("tFind").value;
+  $("tbl").tBodies[0].innerHTML=Array.from({length:m+1},(z,i)=>`<tr data-v="${i}"${$("tFind").value!==""&&i===f?' class="hl"':""}><td>${i}</td><td>${i.toString(2).padStart(w,"0")}</td><td>${i.toString(8)}</td><td>${i.toString(16).toUpperCase()}</td></tr>`).join("");
+  const hl=$("tbl").querySelector(".hl");if(hl)hl.scrollIntoView({block:"nearest"});
+}
+$("tMax").onchange=tbl;$("tFind").oninput=()=>{const f=+$("tFind").value;if(f>+$("tMax").value){const o=[...$("tMax").options].find(o=>+o.value>=f);if(o)$("tMax").value=o.value}tbl()};
+$("tbl").addEventListener("click",e=>{const r=e.target.closest("tr[data-v]");if(!r)return;$("cIn").value=r.dataset.v;from=10;to=2;conv();$("konvertor").scrollIntoView()});
+tbl();
+
+/* ---- Taqqoslash ---- */
+const fill=(s,v)=>{s.innerHTML=opts.map(b=>`<option${b===v?" selected":""}>${b}</option>`).join("")};
+fill($("aB"),2);fill($("bB"),16);
+function vs(){
+  let a,b,ok=true;
+  try{a=parse($("aV").value,+$("aB").value);$("aD").innerHTML=`= ${esc(fmt(a,10))}${sub(10)}`}catch(e){$("aD").innerHTML=`<span class="err">${esc(e)}</span>`;ok=false}
+  try{b=parse($("bV").value,+$("bB").value);$("bD").innerHTML=`= ${esc(fmt(b,10))}${sub(10)}`}catch(e){$("bD").innerHTML=`<span class="err">${esc(e)}</span>`;ok=false}
+  if(!ok){$("sgn").textContent="?";$("vsT").textContent="";return}
+  const sa=a.neg?-1n:1n,sb=b.neg?-1n:1n,l=sa*a.P*b.Q,r=sb*b.P*a.Q,s=l>r?">":l<r?"<":"=";
+  $("sgn").textContent=s;
+  $("vsT").innerHTML=`${esc($("aV").value)}${sub($("aB").value)} ${s} ${esc($("bV").value)}${sub($("bB").value)}, chunki o'nlikda ${esc(fmt(a,10))} ${s} ${esc(fmt(b,10))}.`;
+}
+["aV","bV","aB","bB"].forEach(i=>$(i).addEventListener("input",vs));vs();
+
+/* ---- Arifmetika ---- */
+fill($("mB"),2);
+function arith(){
+  const b=+$("mB").value,B=BigInt(b),op=$("mOp").value;$("mErr").textContent="";$("mOut").innerHTML="";
+  let x,y;try{x=parse($("m1").value,b);y=parse($("m2").value,b);if(x.fp||y.fp||x.neg||y.neg)throw "Bu bo'limda faqat manfiy bo'lmagan butun sonlar."}catch(e){$("mErr").textContent=e;return}
+  const A=x.P,C=y.P;let R,rem=null;
+  if(op==="+")R=A+C;else if(op==="-")R=A-C;else if(op==="*")R=A*C;else{if(C===0n){$("mErr").textContent="Nolga bo'lish mumkin emas.";return}R=A/C;rem=A%C}
+  const st=v=>(v<0n?"−":"")+toB(v<0n?-v:v,1n,b).s;
+  let h="";
+  if(op==="+"){
+    const s1=x.ip,s2=y.ip,res=st(R),L=res.length;let c=0,carry=new Array(L).fill(" ");
+    for(let i=0;i<L;i++){const d1=DIG.indexOf(s1[s1.length-1-i]??"0"),d2=DIG.indexOf(s2[s2.length-1-i]??"0");const t=d1+d2+c;c=t>=b?1:0;if(c&&i+1<L)carry[L-2-i]="1"}
+    const nb=t=>t.replace(/ /g,"&nbsp;");
+    h=`<div class="col"><div class="c">${nb(" "+carry.join(""))}</div><div>${nb(s1.padStart(L+1," "))}</div><div>${nb("+"+s2.padStart(L," "))}</div><div class="ln">${nb(res.padStart(L+1," "))}</div></div>`;
+    h+=`<p class="mut">Yuqoridagi kichik birlar ko'chirmalar: ustundagi yig'indi ${b} dan katta yoki teng bo'lsa, ${b} ayirilib, chapga 1 o'tkaziladi.</p>`;
+  }
+  h+=`<p class="mono" style="font-size:18px">${esc(x.ip)}${sub(b)} ${({"+":"+","-":"−","*":"×","/":"÷"})[op]} ${esc(y.ip)}${sub(b)} = <b>${esc(st(R))}${sub(b)}</b>${rem!==null?` (qoldiq ${esc(st(rem))}${sub(b)})`:""}</p>
+  <p class="mut">O'nlikda tekshiruv: ${A} ${({"+":"+","-":"−","*":"×","/":"÷"})[op]} ${C} = ${R}${rem!==null?`, qoldiq ${rem}`:""}</p>`;
+  $("mOut").innerHTML=h;
+}
+["mB","m1","m2","mOp"].forEach(i=>$(i).addEventListener("input",arith));arith();
+
+/* ---- Sinov ---- */
+let qs=[],qi=0,score=0,answered=false;
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+function makeQ(){
+  const lvl=+$("qLvl").value,mx=[0,31,255,4095][lvl],t0=$("qType").value;
+  const types=["2-10","10-2","16-10","10-16","8-2","2-16","add"],t=t0==="mix"?types[rnd(0,types.length-1)]:t0;
+  if(t==="add"){const a=rnd(1,mx>>1),c=rnd(1,mx>>1);return {t,text:`${a.toString(2)}${sub(2)} + ${c.toString(2)}${sub(2)} = ?${sub(2)}`,base:2,P:BigInt(a+c),Q:1n,hint:`O'nlikda: ${a} + ${c}. Natijani ikkilikka o'giring yoki ustunlab qo'shing (1+1=10).`}}
+  const [f,to]=t.split("-").map(Number);
+  if(lvl===3&&(t==="2-10"||t==="10-2")&&Math.random()<.5){const n=rnd(1,63),k=[1,2,3][rnd(0,2)],fr=rnd(1,2**k-1);const Q=BigInt(2**k),P=BigInt(n)*Q+BigInt(fr);const x={neg:false,P,Q};return {t,text:`${fmt(x,f)}${sub(f)} = ?${sub(to)}`,base:to,P,Q,hint:f===2?"Kasr qism uchun 2 ning manfiy darajalari: 0.5, 0.25, 0.125.":"Kasr qismni 2 ga ketma-ket ko'paytiring."}}
+  const n=rnd(lvl===1?2:8,mx),x={neg:false,P:BigInt(n),Q:1n};
+  const hint=f===10?`${n} ni ${to} ga ketma-ket bo'ling, qoldiqlarni pastdan yuqoriga o'qing. Birinchi qoldiq: ${DIG[n%to]}.`:(f===2&&to===16)?"O'ngdan 4 bitdan guruhlang.":(f===8&&to===2)?"Har bir raqamni 3 bit bilan yozing.":(f===16&&to===2)?"Har bir raqamni 4 bit bilan yozing.":`Xonalar vazni o'ngdan chapga: 1, ${f}, ${f*f}, ${f*f*f}. Har raqamni o'z vazniga ko'paytirib qo'shing.`;
+  return {t,text:`${fmt(x,f)}${sub(f)} = ?${sub(to)}`,base:to,P:BigInt(n),Q:1n,hint};
+}
+function newQuiz(){qs=Array.from({length:10},makeQ);qi=0;score=0;$("qHist").innerHTML="";showQ()}
+function showQ(){
+  answered=false;const q=qs[qi];$("qNum").textContent=`${qi+1} / ${qs.length}`;$("qText").innerHTML=q.text;
+  $("qAns").value="";$("qFb").textContent="";$("qNext").hidden=true;$("qAns").disabled=false;
+  $("qScore").textContent=`${score} / ${qi}`;$("qBar").style.width=`${qi?score/qi*100:0}%`;
+}
+$("qForm").addEventListener("submit",e=>{
+  e.preventDefault();if(answered)return;const q=qs[qi],v=$("qAns").value;
+  let x;try{x=parse(v,q.base)}catch(err){$("qFb").innerHTML=`<span class="err">${esc(err)}</span>`;return}
+  answered=true;const ok=x.P*q.Q===q.P*x.Q&&!x.neg,right=fmt({neg:false,P:q.P,Q:q.Q},q.base);
+  if(ok)score++;
+  $("qFb").innerHTML=ok?`<span class="ok">To'g'ri! ${esc(right)}${sub(q.base)}</span>`:`<span class="err">Noto'g'ri.</span> To'g'ri javob: <b class="mono">${esc(right)}${sub(q.base)}</b>`;
+  $("qHist").insertAdjacentHTML("afterbegin",`<div><b style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?"To'g'ri:":"Xato:"}</b> ${q.text.replace("?",esc(right))}</div>`);
+  $("qScore").textContent=`${score} / ${qi+1}`;$("qBar").style.width=`${score/(qi+1)*100}%`;$("qAns").disabled=true;
+  if(qi<qs.length-1){$("qNext").hidden=false;$("qNext").focus()}else{
+    const pct=score*10;$("qFb").insertAdjacentHTML("beforeend",`<br><b>Sinov tugadi: ${score} / 10 (${pct}%). ${pct>=90?"A'lo!":pct>=70?"Yaxshi, yana mashq qiling.":"Konvertordagi bosqichlarni qayta ko'rib chiqing."}</b>`);
+    try{const best=+localStorage.getItem("ss-best")||0;if(score>best)localStorage.setItem("ss-best",score);bestShow()}catch(e){}
+  }
+});
+$("qNext").onclick=()=>{qi++;showQ();$("qAns").focus()};
+$("qHint").onclick=()=>{if(!answered)$("qFb").innerHTML=`<span class="mut">Yordam: ${esc(qs[qi].hint)}</span>`};
+$("qNew").onclick=newQuiz;$("qLvl").onchange=newQuiz;$("qType").onchange=newQuiz;
+function bestShow(){try{const b=localStorage.getItem("ss-best");$("qBest").textContent=b?`Shu brauzerdagi eng yaxshi natija: ${b} / 10`:"Javobni yozing va Enter bosing."}catch(e){}}
+bestShow();newQuiz();
+}
+</script>
+<nav class="qd-nav" aria-label="Darslar" style="display:flex;flex-wrap:wrap;gap:12px;max-width:1100px;margin:24px auto 90px;padding:0 16px"><a href="21-qoshimcha-dars. Sanoq sistemalarini his qil.html" style="flex:1;min-width:220px;padding:14px 18px;border:1px solid rgba(127,127,127,.4);border-radius:14px;text-decoration:none;color:inherit;font:600 15px/1.4 system-ui,sans-serif"><small style="display:block;opacity:.7">Oldingi</small>Sanoq sistemalarini his qil</a><a href="22-dars. Word Clipboard.html" style="flex:1;min-width:220px;padding:14px 18px;border:1px solid rgba(127,127,127,.4);border-radius:14px;text-decoration:none;color:inherit;font:600 15px/1.4 system-ui,sans-serif;text-align:right"><small style="display:block;opacity:.7">Keyingi</small>22-dars. Word: Clipboard</a></nav>
+<script src="../sayt.js"></script>
+</body>
+</html>

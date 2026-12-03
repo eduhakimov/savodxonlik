@@ -18,6 +18,7 @@
     ilmiy: "https://eduhakimov.github.io/",
     // Dars raqami -> YouTube video ID. Yangi video chiqqanda shu yerga bitta qator qo'shiladi.
     videolar: {
+      qoshimcha21: "NDZVotmqk9k",
       18: "8yYQ-e3ZIfo",
       19: "3WZSfL98lT8",
       20: "LPATGPZh_Sg",
@@ -25,6 +26,7 @@
     },
     // Video qismlari: dars -> [[soniya, nom], ...] (YouTube tavsifidagi qismlar bilan bir xil). Bo'lmasa ro'yxat ko'rsatilmaydi.
     videoQismlar: {
+      qoshimcha21: [[0, "Kirish"], [30, "Kompyuter qanday ishlaydi"], [330, "Tizimli blokning ichki tuzilishi"], [870, "Kompyuter qismlari modelda"], [1410, "Fon Neyman tamoyillari"], [1500, "Sanoq sistemalari: 0 va 1"], [1830, "Mantiqiy elementlar"], [2280, "Elementlardan hisoblashgacha"], [2370, "Protsessor buyruqni qanday bajaradi"], [2520, "Koddan protsessor buyrug'igacha"], [2580, "Eski va zamonaviy protsessor"], [2730, "Xotira ierarxiyasi"], [2880, "Kesh xotira"], [2970, "Konveyer"], [3090, "Shinalar va kiritish-chiqarish"], [3420, "Atamalar lug'ati"], [3450, "Protsessor qanday ishlab chiqariladi"], [4210, "Sanoq sistemalarini his qilish"], [4270, "Sanoq sistemalari tarixi"], [4360, "Barcha sanoq sistemalari"], [5230, "Hisoblash laboratoriyasi"], [5320, "Nega kompyuter ikkilikni tanlagan"], [5410, "Ko'p uchraydigan noto'g'ri tushunchalar"], [5710, "Hayotda qayerda ishlatamiz"], [6190, "Mini-test"]],
       21: [
         [0, "Kirish"],
         [80, "Microsoft Office haqida"],
@@ -50,6 +52,7 @@
     },
     // "Shu qismni videoda ko'rish" tugmalari: dars -> {bo'lim id: soniya}
     videoBolim: {
+      qoshimcha21: {sir: 4210, tarix: 4270, oila: 4360, lab: 5230, nega2: 5320, xato: 5410, hayot: 5710, test: 6190},
       21: {reja: 360, oyna: 500, ribbon: 1340, backstage: 1560, formatlar: 3260, amaliy: 3700, muammo: 3840, xulosa: 3900}
     },
     // ===== Kurs tuzilishi (boshqa kursga ko'chirilganda faqat shu qism o'zgaradi) =====
@@ -57,6 +60,8 @@
     rolNomi: "To‘garak",
     // Sahifa manzilidan dars: {raqam, kalit (videolar uchun), post (Discord post nomi), fayl (rasm nomi uchun)}
     dars: function (yol) {
+      // 21- va 22-dars orasidagi qo'shimcha ochiq dars: raqamsiz, faqat o'zbekcha
+      if (/\/21-qoshimcha-dars[^\/]*$/.test(yol)) { return { raqam: null, kalit: "qoshimcha21", sarlavha: "Qo'shimcha dars videosi", faqatUz: true }; }
       var m = yol.match(/\/(\d{1,2})-dars[^\/]*$/);
       if (!m) { return null; }
       var n = parseInt(m[1], 10);
@@ -144,7 +149,7 @@
     function ishga() {
       if (!window.KSVP) { return; }
       var kalit = DARS.kalit;
-      window.KSVP.init({ id: id, sarlavha: darsRaqam + t("videosi"), qismlar: SAYT.videoQismlar[kalit] || null, bolim: SAYT.videoBolim[kalit] || null });
+      window.KSVP.init({ id: id, sarlavha: DARS.sarlavha || darsRaqam + t("videosi"), qismlar: SAYT.videoQismlar[kalit] || null, bolim: SAYT.videoBolim[kalit] || null });
       if (ochish) { window.KSVP.ochish(); }
     }
     if (window.KSVP) { ishga(); return; }
@@ -320,9 +325,11 @@
     var vid = DARS && SAYT.videolar[DARS.kalit];
     var h = "";
     var TB = { uz: "UZ", en: "EN", ru: "RU", zh: "中文" };
+    if (!(DARS && DARS.faqatUz)) {
     h += "<span class='ks-til' role='group' aria-label='" + t("til") + "'>";
     ["uz", "en", "ru", "zh"].forEach(function (L) { h += "<a href='" + tilManzil(L) + "' hreflang='" + L + "'" + (L === TIL ? " aria-current='true'" : "") + ">" + TB[L] + "</a>"; });
     h += "</span>";
+    }
     if (darsRaqam) {
       var DT = dasturTili();
       h += "<span class='ks-til ks-dt' role='group' title='" + t("dt_izoh") + "' aria-label='" + t("dt_izoh") + "'><span class='ks-dt-l'>🖥 " + t("dt") + "</span>" +

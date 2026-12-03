@@ -224,7 +224,7 @@
 
   function bolimTugmalari() {
     var b = S.bolim; if (!b) { return; }
-    [].forEach.call(document.querySelectorAll("section.sec[id]"), function (s) {
+    [].forEach.call(document.querySelectorAll("section[id]"), function (s) {
       var kalit = s.id;
       if (!(kalit in b) || s.querySelector(".ksvp-kor")) { return; }
       var h = s.querySelector("h2, h3"); if (!h) { return; }
