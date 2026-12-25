@@ -55,6 +55,10 @@
       qoshimcha21: {sir: 4210, tarix: 4270, oila: 4360, lab: 5230, nega2: 5320, xato: 5410, hayot: 5710, test: 6190},
       21: {reja: 360, oyna: 500, ribbon: 1340, backstage: 1560, formatlar: 3260, amaliy: 3700, muammo: 3840, xulosa: 3900}
     },
+    // Dars raqami -> ovozli ma'ruza: audio/<raqam>.mp3 va .json. Qiymati: audio bo'limi -> sahifadagi joy (tinglash tugmasi shu yerda chiqadi)
+    audiolar: {
+      1: { 2: "#apparat h2", 4: "#sikl h2", 6: "#turlar h2", 7: "#yoqish h2", 9: "#ergo h2", 10: "#ergo h3", 11: "#amaliy h2", 12: "#muammo h2", 13: "#test h2", 14: "#xulosa h2" }
+    },
     // ===== Kurs tuzilishi (boshqa kursga ko'chirilganda faqat shu qism o'zgaradi) =====
     forum: "savodxonlik-vazifalari",
     rolNomi: "To‘garak",
@@ -320,6 +324,12 @@
       return;
     }
 
+    // Ovozli ma'ruza: pleyer asosiy saytda (ovoz-dars.js), MP3 faqat tinglash bosilganda yuklanadi
+    var au = DARS && TIL === "uz" && SAYT.audiolar[DARS.kalit], hr = au && document.querySelector("#kirish .hero > .row");
+    if (hr) {
+      hr.parentNode.insertBefore(el("div", { "data-ovoz": ildiz + "audio/" + DARS.kalit, "data-nom": "Ovozli ma’ruza", "data-joylar": JSON.stringify(au), style: "max-width:640px;margin:22px auto;text-align:left" }), hr);
+      document.head.appendChild(el("script", { src: "/ovoz-dars.js", async: "" }));
+    }
 
     var p = el("nav", { "class": "ks-panel", "aria-label": t("panel") });
     var vid = DARS && SAYT.videolar[DARS.kalit];

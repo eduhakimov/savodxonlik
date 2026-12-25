@@ -15,6 +15,8 @@ CC BY 4.0 bo'yicha materiallarni istalgan maqsadda, shu jumladan tijorat maqsadi
 
 **Istisno.** Boshqa mualliflarga tegishli materiallar (dastur va kompaniya logotiplari, uchinchi tomon rasmlari, 3D modellari, shriftlari, kutubxonalari, iqtiboslar va boshqalar) ushbu litsenziyalarga kirmaydi va o'z egalarining shartlarida qoladi.
 
+**Ovoz.** `audio/` papkasidagi ovozli darslar bu litsenziyalarga kirmaydi: © 2026 Hakimov Bahtiyorjon Muzaffar o'g'li, barcha huquqlar himoyalangan. Ularni faqat shu saytda tinglash mumkin; ko'chirish, tarqatish, o'zgartirish, ovozdan nusxa yasash yoki model o'rgatish uchun muallifning yozma ruxsati kerak.
+
 ## English
 
 This repository is dual-licensed:
@@ -23,3 +25,5 @@ This repository is dual-licensed:
 - **Educational content** (lesson texts, exercises, tests, author-made images and diagrams) – Creative Commons Attribution 4.0 International (CC BY 4.0).
 
 Third-party materials (product logos, third-party images, 3D models, fonts, libraries, quotations, etc.) are not covered by these licenses and remain under their owners' terms.
+
+**Audio.** The voice recordings in `audio/` are not covered by these licenses: © 2026 Hakimov Bahtiyorjon Muzaffar o'g'li, all rights reserved. They may only be listened to on this site; copying, redistribution, modification, voice cloning or model training requires the author's written permission.
