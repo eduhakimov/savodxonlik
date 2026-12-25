@@ -1,6 +1,6 @@
 /*!
  * "Kompyuter savodxonligi" kursi — (c) Hakimov Bahtiyorjon Muzaffar o'g'li, 2026.
- * Kod: GPL-3.0-or-later; o'quv mazmuni: CC BY 4.0. Muallifni ko'rsating: Hakimov B.M.
+ * Barcha huquqlar himoyalangan. Shartlar: https://eduhakimov.github.io/huquq/
  * Ruxsatsiz ko'chirish, qayta joylash va tarqatish taqiqlanadi.
  */
 (function () {
@@ -85,7 +85,7 @@
 
   // ===== 2. Ruxsat etilgan manzillar (boshqa joyga ko'chirilsa ogohlantirish chiqadi) =====
   var host = location.hostname;
-  var ruxsat = true; // ochiq litsenziya: nusxalar (fork) ham ishlaydi
+  var ruxsat = true; // manzil tekshirilmaydi
 
   // Saytni boshqa sayt ichiga (iframe) joylashni taqiqlash
   try { if (window.top !== window.self) { window.top.location = window.self.location.href; } } catch (e) { }
@@ -125,7 +125,7 @@
   }
   qoshUslub();
 
-  // ===== 4. (olib tashlangan) Ochiq litsenziya: nusxalash, o'ng tugma va chop etish cheklanmaydi =====
+  // ===== 4. (olib tashlangan) Himoya umumiy himoya.js da =====
 
   // ===== 5. Dars raqamini aniqlash =====
   var yol = decodeURIComponent(location.pathname);
@@ -845,11 +845,11 @@
   "use strict";
   if (window.__ksMual) { return; } window.__ksMual = 1;
   var L = (document.documentElement.lang || "uz").slice(0, 2);
-  var T = { uz: ["Kod: GPL-3.0, mazmun: CC BY 4.0", "Ishlatganda muallifni ko'rsating", "Bosh sahifa"],
-            en: ["Code: GPL-3.0, content: CC BY 4.0", "Please credit the author", "Home page"],
-            ru: ["Код: GPL-3.0, материалы: CC BY 4.0", "Указывайте автора при использовании", "Главная страница"],
-            zh: ["代码：GPL-3.0，内容：CC BY 4.0", "使用时请注明作者", "主页"] }[L] || null;
-  if (!T) { T = ["Kod: GPL-3.0, mazmun: CC BY 4.0", "Ishlatganda muallifni ko'rsating", "Bosh sahifa"]; }
+  var T = { uz: ["Bosh sahifa"],
+            en: ["Home page"],
+            ru: ["Главная страница"],
+            zh: ["主页"] }[L] || null;
+  if (!T) { T = ["Bosh sahifa"]; }
   var Q = { uz: "", en: "?lang=en", ru: "?lang=ru", zh: "?lang=zh" }[L] || "";
   function qosh() {
     if (document.querySelector(".ks-mual")) { return; }
@@ -860,8 +860,8 @@
     document.head.appendChild(st);
     var d = document.createElement("footer");
     d.className = "ks-mual";
-    d.innerHTML = "© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li · " + T[0] + ". " + T[1] + "." +
-      '<a href="https://eduhakimov.github.io/' + Q + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>' + T[2] + " · eduhakimov.github.io</a>";
+    d.innerHTML = "© 2026 Hakimov Bahtiyorjon Muzaffar o‘g‘li" +
+      '<a href="https://eduhakimov.github.io/' + Q + '"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 9.5V21h5v-6h4v6h5V9.5"/></svg>' + T[0] + " · eduhakimov.github.io</a>";
     document.body.appendChild(d);
   }
   if (document.body) { qosh(); } else { document.addEventListener("DOMContentLoaded", qosh); }
