@@ -778,7 +778,7 @@ function orderGame(el,steps,okMsg){const box=$(el);
   function build(){let arr=shuffle(steps.map((s,i)=>i));if(arr.every((v,i)=>v===i))arr.reverse();
     box.innerHTML=`<ol class="order"></ol><div class="row mt"><button class="btn sm" type="button">检查</button><button class="btn ghost sm" type="button">打乱</button><span class="fb" style="margin:0"></span></div>`;
     const ol=$('ol',box),fb=$('.fb',box);
-    function draw(){ol.innerHTML=arr.map((v,k)=>`<li data-k="${k}"><span class="k">${k+1}</span><span class="tx">${steps[v]}</span><button type="button" aria-label="Yuqoriga" data-u="${k}">↑</button><button type="button" aria-label="Pastga" data-d="${k}">↓</button></li>`).join('');
+    function draw(){ol.innerHTML=arr.map((v,k)=>`<li data-k="${k}"><span class="k">${k+1}</span><span class="tx">${steps[v]}</span><button type="button" aria-label="向上" data-u="${k}">↑</button><button type="button" aria-label="向下" data-d="${k}">↓</button></li>`).join('');
       $$('button[data-u]',ol).forEach(b=>b.onclick=()=>{const k=+b.dataset.u;if(k>0){[arr[k-1],arr[k]]=[arr[k],arr[k-1]];draw();}});
       $$('button[data-d]',ol).forEach(b=>b.onclick=()=>{const k=+b.dataset.d;if(k<arr.length-1){[arr[k+1],arr[k]]=[arr[k],arr[k+1]];draw();}});}
     draw();
