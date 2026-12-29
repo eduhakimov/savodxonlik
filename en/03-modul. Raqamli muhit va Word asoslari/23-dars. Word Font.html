@@ -919,14 +919,14 @@ function lessonInit(){
  /* ================= Tajriba 5: Font simulyatori ================= */
  const COLS=[['Automatic','#000000'],['Dark Red','#c00000'],['Red','#ff0000'],['Orange','#ffc000'],['Green','#00b050'],['Blue','#0070c0'],['Dark Blue','#002060'],['Purple','#7030a0']];
  const HLS=[['No Color',''],['Yellow','#ffff00'],['Bright Green','#00ff00'],['Turquoise','#00ffff'],['Pink','#ff66ff'],['Gray','#d0d0d0']];
- const P0='suv molekulasi',P1='The chemical formula of water is H2O: one molecule has two hydrogen atoms and one oxygen atom. Even if the area of a room is 20 m2, there is always water vapor in its air. This is a very important fact.';
+ const P0='water molecule',P1='The chemical formula of water is H2O: one molecule has two hydrogen atoms and one oxygen atom. Even if the area of a room is 20 m2, there is always water vapor in its air. This is a very important fact.';
  const mk=(ch,p)=>({ch,p,f:'Aptos',s:11,b:0,i:0,u:0,k:0,c:'#000000',h:'',v:''});
  const build0=()=>{const a=[];[P0,P1].forEach((t,p)=>[...t].forEach(ch=>a.push(mk(ch,p))));return a;};
  const OFF=[...P0].length,idx1=w=>OFF+[...P1.slice(0,P1.indexOf(w))].length;
  const TG=build0();TG.forEach(c=>{if(c.p===0){c.ch=c.ch.toUpperCase();Object.assign(c,{f:'Arial',s:16,b:1,c:'#0070c0'});}else{c.f='Times New Roman';c.s=14;}});
- TG[idx1('H2O')+1].v='sub';TG[idx1(' m2 ')+2].v='sup';
+ TG[idx1('H2O')+1].v='sub';TG[idx1(' m2')+2].v='sup';
  const rng=(w)=>{const a=idx1(w);return [...Array([...w].length).keys()].map(x=>a+x);};
- const KIS=rng('kislorod'),MUH=rng('important fact');KIS.forEach(k=>TG[k].h='#ffff00');MUH.forEach(k=>Object.assign(TG[k],{i:1,u:1,c:'#c00000'}));
+ const KIS=rng('oxygen'),MUH=rng('important fact');KIS.forEach(k=>TG[k].h='#ffff00');MUH.forEach(k=>Object.assign(TG[k],{i:1,u:1,c:'#c00000'}));
  let D=build0(),sel=[],hist=[],lastCol='#c00000',lastHl='#ffff00',showBad=false;
  const css23=c=>{const dec=[c.u?'underline':'',c.k?'line-through':''].filter(Boolean).join(' ')||'none';return `font-family:${FONTS[c.f]};font-size:${c.v?c.s*.65:c.s}pt;font-weight:${c.b?700:400};font-style:${c.i?'italic':'normal'};text-decoration:${dec};color:${c.c};${c.h?'background:'+c.h+';':''}${c.v?'vertical-align:'+(c.v==='sub'?'sub':'super')+';':''}`;};
  const ATTR=['ch','f','s','b','i','u','k','c','h','v'];
@@ -1007,7 +1007,7 @@ function lessonInit(){
  function badSet(){const s=new Set();D.forEach((c,k)=>{if(c.ch!==' '&&!same(c,TG[k]))s.add(k);});return s;}
  const nonsp=ks=>ks.filter(k=>D[k].ch!==' ');
  const P0K=D.map((c,k)=>k).filter(k=>D[k].p===0),P1K=D.map((c,k)=>k).filter(k=>D[k].p===1);
- const IX=[idx1('H2O')+1,idx1(' m2 ')+2];
+ const IX=[idx1('H2O')+1,idx1(' m2')+2];
  const CR=[['Heading: UPPERCASE','Aa ▾ → UPPERCASE or Shift + F3',()=>P0K.every(k=>D[k].ch===TG[k].ch)],
   ['Heading: Arial, 16 pt, Bold, Blue','select → font, size, B, A ▾ → Blue',()=>nonsp(P0K).every(k=>D[k].f==='Arial'&&D[k].s===16&&D[k].b&&D[k].c==='#0070c0'&&!D[k].i&&!D[k].u)],
   ['Body text: Times New Roman, 14 pt','triple-click the paragraph → font and size',()=>nonsp(P1K).every(k=>D[k].f==='Times New Roman'&&(D[k].s===14))],
