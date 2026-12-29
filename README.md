@@ -2,7 +2,7 @@
 
 Kompyuter savodxonligi – 72 interaktiv dars
 
-**Ochish:** https://eduhakimov.github.io/savodxonlik/
+**Ochish:** https://eduhakimov.uz/savodxonlik/
 
 O'rnatish talab qilinmaydi: brauzerda ishlaydi.
 
